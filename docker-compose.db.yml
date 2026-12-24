@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: laafia-so-v2-postgres
+    environment:
+      POSTGRES_USER: laafia
+      POSTGRES_PASSWORD: laafia_local_dev
+      POSTGRES_DB: laafia_so_v2
+    ports:
+      - "5439:5432"
+    volumes:
+      - laafia_v2_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U laafia -d laafia_so_v2"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  laafia_v2_pgdata:
