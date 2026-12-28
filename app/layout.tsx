@@ -3,9 +3,9 @@ import type { Metadata, Viewport } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Laafia So | Gestion de résidences meublées',
-  description: 'Plateforme de gestion hôtelière et de résidences meublées — Laafia So.',
-  generator: 'v0.app',
+  title: 'Laafia So | Hôtels, Résidences & Gestion Hôtelière',
+  description:
+    'Plateforme ivoirienne de réservation directe et de gestion hôtelière multi-établissements — Laafia So.',
   icons: {
     icon: '/logo.png',
     apple: '/logo.png',
@@ -13,11 +13,8 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  colorScheme: 'light dark',
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: 'white' },
-    { media: '(prefers-color-scheme: dark)', color: 'black' },
-  ],
+  colorScheme: 'light',
+  themeColor: '#041E33',
 }
 
 export default function RootLayout({
@@ -31,7 +28,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap"
           rel="stylesheet"
         />
       </head>

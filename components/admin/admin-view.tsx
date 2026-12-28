@@ -212,6 +212,13 @@ export function AdminView({
 
               return (
                 <div key={res.id} className="residence-card">
+                  <div className="residence-card-cover">
+                    <img
+                      src={res.cover_image || '/images/res-cocody.jpg'}
+                      alt={res.name}
+                    />
+                  </div>
+                  <div className="residence-card-content">
                   <div className="residence-header">
                     <div className="residence-badge">{res.code}</div>
                     <div>
@@ -247,6 +254,7 @@ export function AdminView({
                       <Phone />
                       <span>{res.manager_name} — {res.phone}</span>
                     </small>
+                  </div>
                   </div>
                 </div>
               )

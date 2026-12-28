@@ -20,6 +20,7 @@ import { formatFCFA } from '@/lib/store'
 interface ClientsViewProps {
   clients: Client[]
   stays: Stay[]
+  initialQuery?: string
   onAddClient: (client: Client) => void
   onToggleRegular: (clientId: string) => void
   onCheckInClient?: (client: Client) => void
@@ -28,14 +29,16 @@ interface ClientsViewProps {
 export function ClientsView({
   clients,
   stays,
+  initialQuery = '',
   onAddClient,
   onToggleRegular,
   onCheckInClient,
 }: ClientsViewProps) {
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useState(initialQuery)
   const [filter, setFilter] = useState('Tous les clients')
   const [modalOpen, setModalOpen] = useState(false)
   const [selectedClient, setSelectedClient] = useState<Client | null>(null)
+  const [formError, setFormError] = useState<string | null>(null)
 
   // Formulaire nouveau client
   const [fullName, setFullName] = useState('')
@@ -63,9 +66,10 @@ export function ClientsView({
   // Enregistrement du client et ouverture immédiate du Check-in
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault()
+    setFormError(null)
 
     if (!fullName.trim() || !phone.trim() || !idNumber.trim()) {
-      alert('Veuillez renseigner le nom, le numéro de téléphone et le numéro de pièce.')
+      setFormError('Veuillez renseigner le nom complet, le numéro de téléphone et le numéro de pièce.')
       return
     }
 
@@ -143,20 +147,7 @@ export function ClientsView({
               style={{ cursor: 'pointer' }}
               onClick={() => setSelectedClient(client)}
             >
-              <div
-                className="row-number"
-                style={{
-                  fontSize: 14,
-                  fontWeight: 600,
-                  display: 'grid',
-                  placeItems: 'center',
-                  background: 'var(--sage)',
-                  color: 'var(--ink)',
-                  borderRadius: '50%',
-                  width: 36,
-                  height: 36,
-                }}
-              >
+              <div className="row-number">
                 {client.full_name
                   .split(' ')
                   .map((n) => n[0])
@@ -190,39 +181,42 @@ export function ClientsView({
                 </span>
               </div>
 
-              <div className="row-note" style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+              <div className="row-note">
+                <span style={{ color: 'var(--muted)', fontSize: 12.5 }}>{client.nationality}</span>
+              </div>
+
+              <div className="row-actions">
                 <button
                   type="button"
-                  className="btn-secondary"
-                  style={{ padding: '5px 8px', fontSize: 11 }}
+                  className="btn-secondary btn-sm"
                   title="Marquer comme client fidèle"
                   onClick={(e) => {
                     e.stopPropagation()
                     onToggleRegular(client.id)
                   }}
                 >
-                  <Star size={12} color={client.is_regular ? 'var(--accent)' : 'var(--muted)'} fill={client.is_regular ? 'var(--accent)' : 'none'} />
+                  <Star
+                    size={13}
+                    color={client.is_regular ? 'var(--accent)' : 'var(--muted)'}
+                    fill={client.is_regular ? 'var(--accent)' : 'none'}
+                  />
                 </button>
 
-                {/* Bouton direct pour faire le Check-in à partir de ce client */}
                 {onCheckInClient && (
                   <button
                     type="button"
-                    className="primary-button"
-                    style={{ padding: '5px 10px', fontSize: 11, marginTop: 0 }}
+                    className="primary-button btn-sm"
                     title="Installer ce client dans un studio immédiatement"
                     onClick={(e) => {
                       e.stopPropagation()
                       onCheckInClient(client)
                     }}
                   >
-                    <DoorOpen size={12} /> Check-in
+                    <DoorOpen size={13} /> Check-in
                   </button>
                 )}
-              </div>
 
-              <div>
-                <button className="row-action" aria-label="Voir la fiche client">
+                <button type="button" className="row-action" aria-label="Voir la fiche client">
                   <ChevronDown style={{ transform: 'rotate(-90deg)' }} />
                 </button>
               </div>
@@ -345,18 +339,18 @@ export function ClientsView({
 
             <form onSubmit={handleSave}>
               <div className="modal-body">
-                <label style={{ display: 'block', marginBottom: 14 }}>
+                {formError && <div className="form-error">{formError}</div>}
+                <label>
                   Nom complet du client *
                   <input
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Ex. Moussa Traoré"
                     required
-                    style={{ width: '100%', height: 40, border: '1px solid var(--line)', marginTop: 6, padding: '0 10px' }}
                   />
                 </label>
 
-                <div className="form-two" style={{ marginBottom: 14 }}>
+                <div className="form-two">
                   <label>
                     Téléphone *
                     <input
@@ -364,16 +358,14 @@ export function ClientsView({
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="07 00 00 00 00"
                       required
-                      style={{ width: '100%', height: 40, border: '1px solid var(--line)', marginTop: 6, padding: '0 10px' }}
                     />
                   </label>
 
                   <label>
-                    Pièce d’identité :
+                    Pièce d’identité
                     <select
                       value={idType}
                       onChange={(e) => setIdType(e.target.value as any)}
-                      style={{ width: '100%', height: 40, border: '1px solid var(--line)', marginTop: 6, padding: '0 10px', background: 'white' }}
                     >
                       <option value="CNI">CNI</option>
                       <option value="Passeport">Passeport</option>
@@ -382,7 +374,7 @@ export function ClientsView({
                   </label>
                 </div>
 
-                <div className="form-two" style={{ marginBottom: 14 }}>
+                <div className="form-two">
                   <label>
                     Numéro de la pièce *
                     <input
@@ -390,34 +382,30 @@ export function ClientsView({
                       onChange={(e) => setIdNumber(e.target.value)}
                       placeholder="CI..."
                       required
-                      style={{ width: '100%', height: 40, border: '1px solid var(--line)', marginTop: 6, padding: '0 10px' }}
                     />
                   </label>
 
                   <label>
-                    Nationalité :
+                    Nationalité
                     <input
                       value={nationality}
                       onChange={(e) => setNationality(e.target.value)}
                       placeholder="Ivoirienne"
-                      style={{ width: '100%', height: 40, border: '1px solid var(--line)', marginTop: 6, padding: '0 10px' }}
                     />
                   </label>
                 </div>
 
-                <label style={{ display: 'block' }}>
-                  Observations & Préférences :
+                <label style={{ marginBottom: 0 }}>
+                  Observations & préférences
                   <input
                     value={observations}
                     onChange={(e) => setObservations(e.target.value)}
                     placeholder="Habitudes, remarques..."
-                    style={{ width: '100%', height: 40, border: '1px solid var(--line)', marginTop: 6, padding: '0 10px' }}
                   />
                 </label>
               </div>
 
-              {/* FOOTER : ENREGISTRER & FAIRE LE CHECK-IN DIRECT */}
-              <div className="modal-footer" style={{ gap: 10, justifyContent: 'flex-end' }}>
+              <div className="modal-footer">
                 <button type="button" className="btn-secondary" onClick={() => setModalOpen(false)}>
                   Annuler
                 </button>
@@ -425,11 +413,10 @@ export function ClientsView({
                 <button
                   type="submit"
                   className="primary-button"
-                  style={{ marginTop: 0 }}
                   title="Enregistre la fiche client et ouvre immédiatement le Check-in pour lui attribuer un studio"
                 >
-                  <DoorOpen size={14} />
-                  Enregistrer & Faire le Check-in ➔
+                  <DoorOpen />
+                  Enregistrer & Check-in
                 </button>
               </div>
             </form>
