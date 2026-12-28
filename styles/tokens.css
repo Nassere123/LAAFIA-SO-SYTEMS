@@ -1,0 +1,72 @@
+/* ==========================================================================
+   YAPLACE — SOURCE UNIQUE DE VÉRITÉ DU THÈME (FERNLY FOREST GREEN)
+   Modifier les variables ici propage automatiquement les changements
+   dans les espaces pro, plateforme et composants partagés.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Palette Principale */
+  --brand-navy: #14261c;
+  --brand-navy-hover: #1d7347;
+  --brand-pastel: #cdeedb;
+  --brand-pastel-hover: #b1e4c6;
+  --brand-sky: #e7f3ec;
+  --btn-primary-bg: #1d7347;
+  --btn-primary-hover: #145433;
+  --surface: #fdfdfc;
+  --canvas: #f5f6f5;
+  --surface-subtle: #eef2ef;
+  --text-muted: #5b665f;
+  --border: #e3e7e4;
+  --border-strong: #c9d2cc;
+
+  /* 2. Couleurs sémantiques */
+  --success: #146343;
+  --success-bg: #e5f6ec;
+  --success-border: #b6e3c8;
+
+  --warning: #8f5706;
+  --warning-bg: #fdf3e2;
+  --warning-border: #f0d096;
+
+  --danger: #a32632;
+  --danger-bg: #fdebed;
+  --danger-border: #f5bdc5;
+
+  --info: #145433;
+  --info-bg: #e7f3ec;
+  --info-border: #b8dcc7;
+
+  /* 3. Dégradés (réservés au 1er KPI & aux graphiques) */
+  --gradient-kpi: linear-gradient(135deg, #1d7347 0%, #0f4429 100%);
+  --gradient-bar: linear-gradient(180deg, #1d7347 0%, #145433 100%);
+  --gradient-bar-soft: linear-gradient(180deg, #8ac7a6 0%, #d4ecde 100%);
+
+  /* 4. Typographie */
+  --font-sans: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* 5. Espacements (4, 8, 12, 16, 20, 24, 32 px) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* 6. Rayons & Dimensions */
+  --radius-sm: 8px;
+  --radius-field: 12px;
+  --radius-card: 18px;
+  --radius-modal: 20px;
+  --sidebar-width: 248px;
+  --btn-height: 46px;
+
+  /* 7. Ombres légères */
+  --shadow-xs: 0 1px 2px rgba(1, 40, 69, 0.04);
+  --shadow-sm: 0 2px 10px rgba(1, 40, 69, 0.05);
+  --shadow-md: 0 10px 26px -8px rgba(1, 40, 69, 0.12);
+  --shadow-lg: 0 20px 44px -12px rgba(1, 40, 69, 0.2);
+}

@@ -78,13 +78,15 @@ export function VisitorsView({
 
   return (
     <section className="list-view">
-      <div style={{ background: 'var(--canvas)', border: '1px solid var(--line)', padding: '12px 18px', marginBottom: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+      <div className="info-banner">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <span className="status-dot available" />
-          <span style={{ fontSize: 12 }}>Visiteurs actuellement présents dans la résidence :</span>
-          <strong>{currentlyPresentCount}</strong>
+          <span style={{ fontSize: 13.5, color: 'var(--ink-secondary)' }}>
+            Visiteurs actuellement présents dans la résidence :
+          </span>
+          <strong style={{ fontSize: 16, color: 'var(--ink)' }}>{currentlyPresentCount}</strong>
         </div>
-        <span style={{ fontSize: 11, color: 'var(--muted)' }}>Registre de sécurité officiel</span>
+        <span className="type-chip">Registre de sécurité officiel</span>
       </div>
 
       <div className="list-toolbar">
@@ -133,9 +135,7 @@ export function VisitorsView({
 
             return (
               <div className="studio-row" key={vis.id}>
-                <div className="row-number" style={{ fontSize: 12 }}>
-                  {vis.studio_number}
-                </div>
+                <div className="row-number">{vis.studio_number}</div>
 
                 <div className="row-main">
                   <strong>{vis.full_name}</strong>
@@ -161,16 +161,18 @@ export function VisitorsView({
                   </div>
                 </div>
 
-                <div>
-                  {vis.status === 'present' && (
+                <div className="row-actions">
+                  {vis.status === 'present' ? (
                     <button
-                      className="btn-secondary"
-                      style={{ padding: '5px 10px', fontSize: 11 }}
+                      type="button"
+                      className="btn-secondary btn-sm"
                       title="Enregistrer la sortie du visiteur"
                       onClick={() => onMarkDeparted(vis.id)}
                     >
-                      <LogOut size={12} /> Sortie
+                      <LogOut size={13} /> Sortie
                     </button>
+                  ) : (
+                    <span style={{ fontSize: 12, color: 'var(--muted)' }}>Clôturé</span>
                   )}
                 </div>
               </div>
@@ -197,18 +199,17 @@ export function VisitorsView({
 
             <form onSubmit={handleCreate}>
               <div className="modal-body">
-                <label style={{ display: 'block', marginBottom: 14 }}>
+                <label>
                   Nom complet du visiteur *
                   <input
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Ex. Amadou Bamba"
                     required
-                    style={{ width: '100%', height: 40, border: '1px solid var(--line)', marginTop: 6, padding: '0 10px' }}
                   />
                 </label>
 
-                <div className="form-two" style={{ marginBottom: 14 }}>
+                <div className="form-two">
                   <label>
                     Téléphone du visiteur *
                     <input
@@ -216,19 +217,17 @@ export function VisitorsView({
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="07 00 00 00 00"
                       required
-                      style={{ width: '100%', height: 40, border: '1px solid var(--line)', marginTop: 6, padding: '0 10px' }}
                     />
                   </label>
 
                   <label>
-                    Studio visité :
+                    Studio visité
                     <select
                       value={studioNumber}
                       onChange={(e) => setStudioNumber(e.target.value)}
-                      style={{ width: '100%', height: 40, border: '1px solid var(--line)', marginTop: 6, padding: '0 10px', background: 'white' }}
                     >
                       {studios.map((s) => (
-                        <option key={s.number} value={s.number}>
+                        <option key={s.id || s.number} value={s.number}>
                           {s.name} {s.guest ? `(${s.guest})` : `(${s.status})`}
                         </option>
                       ))}
@@ -236,24 +235,22 @@ export function VisitorsView({
                   </label>
                 </div>
 
-                <label style={{ display: 'block', marginBottom: 14 }}>
+                <label>
                   Nom du résident visité *
                   <input
                     value={clientVisited}
                     onChange={(e) => setClientVisited(e.target.value)}
                     placeholder="Ex. Aïcha Kouamé"
                     required
-                    style={{ width: '100%', height: 40, border: '1px solid var(--line)', marginTop: 6, padding: '0 10px' }}
                   />
                 </label>
 
-                <label style={{ display: 'block' }}>
-                  Motif de la visite / Observations :
+                <label style={{ marginBottom: 0 }}>
+                  Motif de la visite / Observations
                   <input
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Ex. Visite personnelle, livraison..."
-                    style={{ width: '100%', height: 40, border: '1px solid var(--line)', marginTop: 6, padding: '0 10px' }}
                   />
                 </label>
               </div>
@@ -262,8 +259,8 @@ export function VisitorsView({
                 <button type="button" className="btn-secondary" onClick={() => setModalOpen(false)}>
                   Annuler
                 </button>
-                <button type="submit" className="primary-button" style={{ marginTop: 0 }}>
-                  Enregistrer l'entrée <CheckCircle2 size={14} />
+                <button type="submit" className="primary-button">
+                  Enregistrer l&apos;entrée <CheckCircle2 />
                 </button>
               </div>
             </form>

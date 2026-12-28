@@ -1,11 +1,12 @@
 'use client'
 
 import { Printer, X, CheckCircle2 } from 'lucide-react'
-import { Payment } from '@/lib/types'
+import { Payment, Residence } from '@/lib/types'
 import { formatFCFA } from '@/lib/store'
 
 interface ReceiptModalProps {
   payment: Payment | null
+  residence?: Residence
   stayDetails?: {
     check_in_time?: string
     check_out_expected?: string
@@ -16,7 +17,7 @@ interface ReceiptModalProps {
   onClose: () => void
 }
 
-export function ReceiptModal({ payment, stayDetails, onClose }: ReceiptModalProps) {
+export function ReceiptModal({ payment, residence, stayDetails, onClose }: ReceiptModalProps) {
   if (!payment) return null
 
   const handlePrint = () => {
@@ -37,7 +38,7 @@ export function ReceiptModal({ payment, stayDetails, onClose }: ReceiptModalProp
       <div className="modal-card" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <div>
-            <p className="eyebrow" style={{ color: '#5e9479', display: 'flex', alignItems: 'center', gap: 6 }}>
+            <p className="eyebrow" style={{ color: 'var(--status-available-fg)', display: 'flex', alignItems: 'center', gap: 6 }}>
               <CheckCircle2 size={13} /> Paiement validé avec succès
             </p>
             <h3>Reçu Interne de Règlement</h3>
@@ -50,20 +51,13 @@ export function ReceiptModal({ payment, stayDetails, onClose }: ReceiptModalProp
         <div className="modal-body">
           <div className="receipt-paper">
             <div className="receipt-paper-header">
-              <img
-                src="/logo.png"
-                alt="Laafia So"
-                style={{
-                  height: 54,
-                  width: 54,
-                  objectFit: 'contain',
-                  margin: '0 auto 8px',
-                  display: 'block',
-                }}
-              />
-              <h4>Laafia So</h4>
-              <p>Résidence meublée de standing</p>
-              <p>Cocody, Abidjan — Tél: +225 01 40 66 26 42</p>
+              <h4>{residence?.name || 'YaPlace'}</h4>
+              <p>{residence?.establishment_type || 'Résidence meublée de standing'}</p>
+              <p>
+                {residence
+                  ? `${residence.neighborhood ? `${residence.neighborhood}, ` : ''}${residence.city} — Tél: ${residence.phone}`
+                  : 'Abidjan, Côte d’Ivoire'}
+              </p>
               <div style={{ marginTop: 8, fontWeight: 600, fontSize: 13, letterSpacing: '.04em' }}>
                 REÇU N° {payment.receipt_number}
               </div>
@@ -101,6 +95,12 @@ export function ReceiptModal({ payment, stayDetails, onClose }: ReceiptModalProp
                 <span>Type de versement :</span>
                 <span style={{ textTransform: 'capitalize' }}>{payment.payment_type}</span>
               </div>
+              {stayDetails?.duration && (
+                <div className="receipt-line" style={{ color: 'var(--muted)', fontSize: 11 }}>
+                  <span>Durée du dossier :</span>
+                  <span>{stayDetails.duration}</span>
+                </div>
+              )}
               {payment.notes && (
                 <div className="receipt-line" style={{ color: 'var(--muted)', fontSize: 11 }}>
                   <span>Observations :</span>
@@ -120,7 +120,7 @@ export function ReceiptModal({ payment, stayDetails, onClose }: ReceiptModalProp
                 <span>{formatFCFA(payment.balance_after)}</span>
               </div>
             ) : (
-              <div className="receipt-line" style={{ color: '#5e9479', fontWeight: 600 }}>
+              <div className="receipt-line" style={{ color: 'var(--status-available-fg)', fontWeight: 600 }}>
                 <span>Statut du solde :</span>
                 <span>Séjour soldé intégralement</span>
               </div>

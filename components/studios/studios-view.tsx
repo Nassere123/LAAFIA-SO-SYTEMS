@@ -16,21 +16,24 @@ import {
   Building2,
 } from 'lucide-react'
 import { Studio, Residence, UserProfile } from '@/lib/types'
-import { formatFCFA } from '@/lib/store'
+import { formatFCFA, canPerformAction } from '@/lib/store'
 
 interface StudiosViewProps {
   studios: Studio[]
   residences?: Residence[]
   selectedResidenceId?: string
   currentUser?: UserProfile
+  initialFilter?: string
+  initialQuery?: string
   onAddStudio?: (studio: Studio) => void
   onUpdateStudioPrice?: (
     studioId: string,
     prices: { price_hour: number; price_day: number; price_week: number; price_month: number }
   ) => void
-  onValidateCleaning: (studioNumber: string) => void
-  onSetMaintenance: (studioNumber: string, reason: string) => void
-  onCheckinStudio: (studioNumber: string) => void
+  onTogglePublish?: (studioId: string) => void
+  onValidateCleaning: (studioId: string) => void
+  onSetMaintenance: (studioId: string, reason: string) => void
+  onCheckinStudio: (studioId: string) => void
   onCheckoutStudio: (studio: Studio) => void
 }
 
@@ -39,15 +42,18 @@ export function StudiosView({
   residences = [],
   selectedResidenceId = 'all',
   currentUser,
+  initialFilter = 'Tous les statuts',
+  initialQuery = '',
   onAddStudio,
   onUpdateStudioPrice,
+  onTogglePublish,
   onValidateCleaning,
   onSetMaintenance,
   onCheckinStudio,
   onCheckoutStudio,
 }: StudiosViewProps) {
-  const [filter, setFilter] = useState('Tous les statuts')
-  const [query, setQuery] = useState('')
+  const [filter, setFilter] = useState(initialFilter)
+  const [query, setQuery] = useState(initialQuery)
 
   // Modals
   const [maintenanceModalStudio, setMaintenanceModalStudio] = useState<string | null>(null)
@@ -74,9 +80,12 @@ export function StudiosView({
   const [editPriceWeek, setEditPriceWeek] = useState(210000)
   const [editPriceMonth, setEditPriceMonth] = useState(750000)
 
-  // Le Gérant ou l'Administrateur ont le droit d'ajouter des studios et fixer les prix
-  const canManageStudios =
-    currentUser?.role === 'manager' || currentUser?.role === 'admin' || !currentUser
+  // Droits stricts issus de la matrice unique RBAC
+  const canManageStudios = currentUser ? canPerformAction(currentUser, 'edit_studio') : true
+  const canPublishStudios = currentUser ? canPerformAction(currentUser, 'publish_studio') : true
+  const canOperateCounter = currentUser ? canPerformAction(currentUser, 'checkin') : true
+  const canClean = currentUser ? canPerformAction(currentUser, 'cleaning') : true
+  const isHousekeeping = currentUser?.role === 'housekeeping'
 
   const filters = [
     'Tous les statuts',
@@ -122,6 +131,7 @@ export function StudiosView({
 
     const newStudio: Studio = {
       id: 'stu-' + Date.now(),
+      organization_id: residences.find((r) => r.id === newStuResidenceId)?.organization_id,
       residence_id: newStuResidenceId,
       number: newStuNumber.trim(),
       name: newStuName.trim() || `Studio ${newStuNumber.trim()}`,
@@ -134,6 +144,8 @@ export function StudiosView({
       price_day: Number(newStuPriceDay),
       price_week: Number(newStuPriceWeek),
       price_month: Number(newStuPriceMonth),
+      capacity: 2,
+      is_published: false,
     }
 
     onAddStudio(newStudio)
@@ -166,8 +178,8 @@ export function StudiosView({
 
   return (
     <section className="list-view">
-      <div className="list-toolbar" style={{ flexWrap: 'wrap', gap: 10 }}>
-        <div className="search" style={{ minWidth: 260 }}>
+      <div className="list-toolbar">
+        <div className="search">
           <Search />
           <input
             value={query}
@@ -196,7 +208,6 @@ export function StudiosView({
           <button
             type="button"
             className="primary-button"
-            style={{ marginTop: 0, padding: '10px 14px', whiteSpace: 'nowrap' }}
             onClick={() => {
               setNewStuResidenceId(
                 selectedResidenceId !== 'all' ? selectedResidenceId : residences[0]?.id || 'res-01'
@@ -205,8 +216,8 @@ export function StudiosView({
             }}
             title="Ajouter un nouveau studio au parc immobilier (Gérant)"
           >
-            <Plus size={15} />
-            <span>+ Ajouter un studio</span>
+            <Plus />
+            <span>Ajouter un studio</span>
           </button>
         )}
       </div>
@@ -218,37 +229,47 @@ export function StudiosView({
 
             return (
               <div className="studio-row" key={studio.id || studio.number}>
-                <div className="row-number">{studio.number}</div>
+                <div className="row-thumb">
+                  <img
+                    src={studio.photo_url || studioRes?.cover_image || '/images/cocody-studio-01.jpg'}
+                    alt={studio.name}
+                  />
+                </div>
 
                 <div className="row-main">
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                     <strong>{studio.name}</strong>
-                    {studioRes && (
-                      <span className="site-pill">{studioRes.code}</span>
+                    {studioRes && <span className="site-pill">{studioRes.code}</span>}
+                    <span className="type-chip">{studio.type}</span>
+                    {!isHousekeeping && (
+                      <span
+                        className={`status-pill ${
+                          studio.is_published && studioRes?.validation_status === 'approved'
+                            ? 'available'
+                            : 'occupied'
+                        }`}
+                      >
+                        {studio.is_published
+                          ? studioRes?.validation_status === 'approved'
+                            ? 'Publié en ligne'
+                            : 'En attente de validation'
+                          : 'Comptoir seul'}
+                      </span>
                     )}
-                    <span
-                      style={{
-                        fontSize: 11,
-                        color: 'var(--muted)',
-                        background: 'var(--canvas)',
-                        padding: '1px 6px',
-                        border: '1px solid var(--line)',
-                        borderRadius: 3,
-                      }}
-                    >
-                      {studio.type}
-                    </span>
                   </div>
                   <span>
-                    {studio.guest
+                    {isHousekeeping
+                      ? studio.cleaning_notes || studio.note || 'Aucune consigne particulière'
+                      : studio.guest
                       ? `Occupant actuel : ${studio.guest}`
-                      : `${studio.price} / jour • Climatisation, Wifi, TV`}
+                      : `${studio.price} / nuit • Capacité ${studio.capacity || 2} pers.`}
                   </span>
-                  {studio.note && (
-                    <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 2 }}>
-                      {studio.note}
+                  {!isHousekeeping && studio.cleaning_notes && studio.status === 'cleaning' && (
+                    <div className="row-subnote" style={{ color: 'var(--status-cleaning-fg)' }}>
+                      Consigne ménage : {studio.cleaning_notes}
                     </div>
                   )}
+                  {!isHousekeeping && studio.note && <div className="row-subnote">{studio.note}</div>}
                 </div>
 
                 <div>
@@ -267,76 +288,99 @@ export function StudiosView({
                 </div>
 
                 <div className="row-note">
-                  <strong>{studio.price}</strong>
-                  <div style={{ fontSize: 10, color: 'var(--muted)' }}>
-                    {formatFCFA(studio.price_hour || 5000)}/h
-                  </div>
+                  {isHousekeeping ? (
+                    <span style={{ color: 'var(--muted)', fontSize: 12 }}>Entretien</span>
+                  ) : (
+                    <>
+                      <strong style={{ color: 'var(--ink)' }}>{studio.price}</strong>
+                      <div style={{ fontSize: 11.5, color: 'var(--muted)' }}>
+                        {formatFCFA(studio.price_hour || 5000)} / h
+                      </div>
+                    </>
+                  )}
                 </div>
 
-                <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end', alignItems: 'center' }}>
-                  {/* Bouton modification tarifs pour le Gérant & Admin */}
+                <div className="row-actions">
+                  {canPublishStudios && onTogglePublish && (
+                    <button
+                      type="button"
+                      className="secondary-btn btn-sm"
+                      title={
+                        studioRes?.validation_status !== 'approved'
+                          ? 'L’établissement doit d’abord être validé par YaPlace pour apparaître en ligne'
+                          : studio.is_published
+                          ? 'Retirer du catalogue public'
+                          : 'Publier sur le catalogue public'
+                      }
+                      onClick={() => onTogglePublish(studio.id)}
+                    >
+                      {studio.is_published ? 'Dépublier' : 'Publier'}
+                    </button>
+                  )}
+
                   {canManageStudios && onUpdateStudioPrice && (
                     <button
-                      className="secondary-btn"
-                      style={{ padding: '6px 8px', fontSize: 11 }}
-                      title="Modifier les tarifs de ce studio"
+                      type="button"
+                      className="secondary-btn btn-sm"
+                      title="Modifier les tarifs de ce logement"
                       onClick={() => handleOpenEditPrice(studio)}
                     >
-                      <CircleDollarSign size={13} />
+                      <CircleDollarSign size={14} />
+                      <span>Tarifs</span>
                     </button>
                   )}
 
-                  {studio.status === 'cleaning' && (
+                  {studio.status === 'cleaning' && canClean && (
                     <button
-                      className="btn-accent"
-                      style={{ padding: '6px 10px', fontSize: 11 }}
+                      type="button"
+                      className="btn-accent btn-sm"
                       title="Valider la fin du ménage et rendre disponible"
-                      onClick={() => onValidateCleaning(studio.number)}
+                      onClick={() => onValidateCleaning(studio.id)}
                     >
-                      <Sparkles size={12} /> Prêt
+                      <Sparkles size={13} /> Ménage validé
                     </button>
                   )}
 
-                  {studio.status === 'occupied' && (
+                  {studio.status === 'occupied' && canOperateCounter && (
                     <button
-                      className="btn-secondary"
-                      style={{ padding: '6px 10px', fontSize: 11 }}
+                      type="button"
+                      className="btn-secondary btn-sm"
                       title="Déclencher le départ (Check-out)"
                       onClick={() => onCheckoutStudio(studio)}
                     >
-                      <LogOut size={12} /> Check-out
+                      <LogOut size={13} /> Check-out
                     </button>
                   )}
 
-                  {studio.status === 'available' && (
+                  {studio.status === 'available' && canOperateCounter && (
                     <>
                       <button
-                        className="primary-button"
-                        style={{ padding: '6px 10px', fontSize: 11, marginTop: 0 }}
-                        title="Enregistrer un client dans ce studio"
-                        onClick={() => onCheckinStudio(studio.number)}
+                        type="button"
+                        className="primary-button btn-sm"
+                        title="Enregistrer un client dans ce logement"
+                        onClick={() => onCheckinStudio(studio.id)}
                       >
-                        <DoorOpen size={12} /> Check-in
+                        <DoorOpen size={13} /> Check-in
                       </button>
                       <button
-                        className="btn-secondary"
-                        style={{ padding: '6px 8px', fontSize: 11 }}
+                        type="button"
+                        className="btn-secondary btn-sm"
                         title="Signaler un besoin de maintenance"
-                        onClick={() => setMaintenanceModalStudio(studio.number)}
+                        onClick={() => setMaintenanceModalStudio(studio.id)}
                       >
-                        <Wrench size={12} />
+                        <Wrench size={13} />
                       </button>
                     </>
                   )}
 
-                  {studio.status === 'maintenance' && (
+                  {studio.status === 'maintenance' && canOperateCounter && (
                     <button
-                      className="btn-secondary"
-                      style={{ padding: '6px 10px', fontSize: 11 }}
-                      title="Fin de maintenance, studio prêt"
-                      onClick={() => onValidateCleaning(studio.number)}
+                      type="button"
+                      className="btn-secondary btn-sm"
+                      title="Fin de maintenance, logement prêt"
+                      onClick={() => onValidateCleaning(studio.id)}
                     >
-                      <CheckCircle2 size={12} /> Réactiver
+                      <CheckCircle2 size={13} /> Réactiver
                     </button>
                   )}
                 </div>
@@ -588,20 +632,13 @@ export function StudiosView({
 
             <form onSubmit={handleMaintenanceSubmit}>
               <div className="modal-body">
-                <label style={{ display: 'block' }}>
-                  Motif de mise hors service :
+                <label>
+                  Motif de mise hors service
                   <input
                     value={maintenanceReason}
                     onChange={(e) => setMaintenanceReason(e.target.value)}
                     placeholder="Ex. Révision climatiseur ou problème plomberie..."
                     required
-                    style={{
-                      width: '100%',
-                      height: 40,
-                      border: '1px solid var(--line)',
-                      marginTop: 6,
-                      padding: '0 10px',
-                    }}
                   />
                 </label>
               </div>
