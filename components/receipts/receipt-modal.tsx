@@ -51,18 +51,7 @@ export function ReceiptModal({ payment, residence, stayDetails, onClose }: Recei
         <div className="modal-body">
           <div className="receipt-paper">
             <div className="receipt-paper-header">
-              <img
-                src="/logo.png"
-                alt="Laafia So"
-                style={{
-                  height: 54,
-                  width: 54,
-                  objectFit: 'contain',
-                  margin: '0 auto 8px',
-                  display: 'block',
-                }}
-              />
-              <h4>{residence?.name || 'Laafia So'}</h4>
+              <h4>{residence?.name || 'YaPlace'}</h4>
               <p>{residence?.establishment_type || 'Résidence meublée de standing'}</p>
               <p>
                 {residence

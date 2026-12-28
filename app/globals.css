@@ -1,47 +1,47 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
+@import '../styles/v2-ds.css';
 
 /* ==========================================================================
-   LAAFIA SO — DESIGN SYSTEM HÔTELIER PREMIUM
-   Royal Navy (#041E33) • Sky Azure (#A6C5FE) • Champagne (#B8925A)
-   Typographie : Playfair Display (éditorial) + DM Sans (épuré & lisible)
+   YAPLACE — DESIGN SYSTEM (FERNLY FOREST GREEN & PUBLIC BOOKING STOREFRONT)
+   Forest Green (#1D7347) • Deep Forest (#14261C) • Soft Mint (#CDEEDB)
    ========================================================================== */
 
 :root {
   color-scheme: light;
 
-  /* 1. Palette Identitaire (The Royal sublimée) */
-  --brand-navy: #041e33;          /* Bleu nuit profond — titres, boutons, en-têtes */
-  --brand-navy-soft: #0a2d4a;
-  --brand-navy-hover: #0d3a5e;
-  --brand-pastel: #a6c5fe;        /* Bleu pastel signature — sidebar & accents */
-  --brand-pastel-soft: #dbe8ff;
-  --brand-sky: #bde7ff;           /* Reflets ciel */
+  /* 1. Palette Identitaire (Fernly Forest Green) */
+  --brand-navy: #14261c;          /* Vert forêt profond — titres, boutons, en-têtes */
+  --brand-navy-soft: #145433;
+  --brand-navy-hover: #1d7347;
+  --brand-pastel: #cdeedb;        /* Vert menthe doux — accents & sélections */
+  --brand-pastel-soft: #e7f3ec;
+  --brand-sky: #e7f3ec;           /* Reflets doux */
   --brand-gold: #b8925a;          /* Touche Champagne 5★ (notes, badges vérifiés) */
   --brand-gold-soft: #f8f2e8;
   --brand-gold-border: #e6d5b8;
 
   /* 2. Surfaces & Neutres */
-  --canvas: #f6f8fb;              /* Perle aérienne */
-  --surface: #ffffff;             /* Blanc pur */
-  --surface-subtle: #eff4f9;      /* Fond léger tableaux/puces */
+  --canvas: #f5f6f5;              /* Fond clair Fernly */
+  --surface: #fdfdfc;             /* Cartes */
+  --surface-subtle: #eef2ef;      /* Fond léger tableaux/puces */
   --ink: var(--brand-navy);
-  --ink-secondary: #2d4356;
-  --muted: #607284;
-  --muted-light: #8d9eae;
-  --line: #e2e8f0;
-  --line-strong: #c8d3df;
+  --ink-secondary: #2e4036;
+  --muted: #5b665f;
+  --muted-light: #7c8780;
+  --line: #e3e7e4;
+  --line-strong: #c9d2cc;
 
   /* Alias compatibilité */
-  --accent: var(--brand-navy);
-  --accent-soft: #ebf2ff;
-  --accent-border: #c5d9fc;
+  --accent: #1d7347;
+  --accent-soft: #e7f3ec;
+  --accent-border: #b8dcc7;
 
   /* Dégradés subtils (KPI principal, graphiques, scrims photo) */
-  --gradient-kpi-primary: linear-gradient(135deg, #041e33 0%, #0d3a5e 100%);
-  --gradient-chart-bar: linear-gradient(180deg, #041e33 0%, #1d5788 100%);
-  --gradient-chart-bar-soft: linear-gradient(180deg, #a6c5fe 0%, #d4e8ff 100%);
+  --gradient-kpi-primary: linear-gradient(135deg, #1d7347 0%, #0f4429 100%);
+  --gradient-chart-bar: linear-gradient(180deg, #1d7347 0%, #145433 100%);
+  --gradient-chart-bar-soft: linear-gradient(180deg, #8ac7a6 0%, #d4ecde 100%);
 
   /* 3. Statuts Métier Dissociés */
   --status-available-fg: #0b6344;
@@ -49,10 +49,10 @@
   --status-available-border: #b5e4d0;
   --status-available-dot: #109e6c;
 
-  --status-occupied-fg: #041e33;
-  --status-occupied-bg: #e8f0ff;
-  --status-occupied-border: #c0d6fc;
-  --status-occupied-dot: #041e33;
+  --status-occupied-fg: #0f3d26;
+  --status-occupied-bg: #e7f3ec;
+  --status-occupied-border: #b8dcc7;
+  --status-occupied-dot: #1d7347;
 
   --status-reserved-fg: #154f85;
   --status-reserved-bg: #e9f5ff;
@@ -2435,7 +2435,7 @@ button.metric:hover {
   height: 136px;
   position: relative;
   overflow: hidden;
-  background: linear-gradient(135deg, #041e33, #174b78);
+  background: linear-gradient(135deg, #14261c, #1d7347);
 }
 
 .residence-card-cover img {
@@ -3177,7 +3177,7 @@ button.metric:hover {
   height: 230px;
   position: relative;
   overflow: hidden;
-  background: linear-gradient(135deg, #dce9ff 0%, #bde7ff 100%);
+  background: linear-gradient(135deg, #e7f3ec 0%, #cdeedb 100%);
 }
 
 .listing-cover img {
@@ -3601,4 +3601,451 @@ button.metric:hover {
   .studio-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .list-toolbar { flex-direction: column; align-items: stretch; }
   .search, .search-bar { min-width: 0; }
+}
+
+
+/* ==========================================================================
+   FERNLY DESIGN SYSTEM — SCOPED AUX DASHBOARDS (ESPACE PRO & ADMINISTRATION)
+   Vert forêt (#1d7347) • Panneaux flottants 26px • Cartes 20px • Clair/Sombre
+   ========================================================================== */
+
+.fy-shell {
+  --fy-a: #1d7347;
+  --fy-950: color-mix(in srgb, var(--fy-a) 46%, #000);
+  --fy-800: color-mix(in srgb, var(--fy-a) 76%, #000);
+  --fy-700: var(--fy-a);
+  --fy-600: color-mix(in oklab, var(--fy-a) 86%, #fff);
+  --fy-400: color-mix(in oklab, var(--fy-a) 60%, #fff);
+  --fy-100: color-mix(in oklab, var(--fy-a) 13%, #fff);
+
+  --fy-bg: #e9ebe9;
+  --fy-muted: #f5f6f5;
+  --fy-card: #fdfdfc;
+  --fy-fg: #131a15;
+  --fy-muted-fg: #646d67;
+  --fy-border: #e3e7e4;
+  --fy-faint: #6c756f;
+  --fy-hatch: #8d9a92;
+  --fy-text: var(--fy-800);
+  --fy-mark: var(--fy-700);
+  --fy-strong: var(--fy-950);
+  --fy-line: color-mix(in srgb, var(--fy-950) 80%, transparent);
+  --fy-soft: var(--fy-100);
+  --fy-mark-bg: #cdeedb;
+  --fy-amber: #b06d0a;
+  --fy-amber-bg: #fdf3e2;
+  --fy-rose: #c23b3b;
+  --fy-rose-bg: #fdeceb;
+  --fy-shadow: 0 1px 2px rgb(19 26 21 / 0.04), 0 8px 24px -12px rgb(19 26 21 / 0.1);
+  --fy-pop: 0 0 0 1px var(--fy-border), 0 24px 60px -20px rgb(19 26 21 / 0.35);
+  --fy-deep: color-mix(in srgb, var(--fy-950) 55%, #000);
+  --fy-swirl: color-mix(in srgb, var(--fy-400) 22%, transparent);
+
+  /* Remappage des variables métier existantes pour harmoniser toutes les sous-vues */
+  --canvas: var(--fy-muted);
+  --surface: var(--fy-card);
+  --surface-subtle: color-mix(in srgb, var(--fy-muted) 80%, var(--fy-border));
+  --ink: var(--fy-fg);
+  --ink-secondary: var(--fy-muted-fg);
+  --muted: var(--fy-muted-fg);
+  --muted-light: var(--fy-faint);
+  --line: var(--fy-border);
+  --line-strong: color-mix(in srgb, var(--fy-hatch) 45%, var(--fy-border));
+  --brand-navy: var(--fy-950);
+  --brand-navy-soft: var(--fy-800);
+  --brand-navy-hover: var(--fy-800);
+  --brand-pastel: var(--fy-soft);
+  --brand-pastel-soft: var(--fy-soft);
+  --brand-sky: var(--fy-mark-bg);
+  --border: var(--fy-border);
+  --border-strong: var(--line-strong);
+  --text-muted: var(--fy-muted-fg);
+  --btn-primary-bg: var(--fy-700);
+  --btn-primary-hover: var(--fy-800);
+  --info: var(--fy-text);
+  --info-bg: var(--fy-soft);
+  --info-border: color-mix(in srgb, var(--fy-600) 35%, transparent);
+  --gradient-kpi: linear-gradient(135deg, var(--fy-700) 0%, var(--fy-950) 100%);
+  --gradient-bar: linear-gradient(180deg, var(--fy-700) 0%, var(--fy-950) 100%);
+  --gradient-bar-soft: linear-gradient(180deg, var(--fy-400) 0%, var(--fy-100) 100%);
+  --accent: var(--fy-700);
+  --accent-soft: var(--fy-soft);
+  --accent-border: color-mix(in srgb, var(--fy-600) 35%, transparent);
+  --font-sans: 'Plus Jakarta Sans', 'DM Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-numeric: 'Plus Jakarta Sans', 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 20px;
+  --radius-field: 12px;
+  --shadow-sm: var(--fy-shadow);
+
+  font-family: var(--font-sans);
+  color: var(--fy-fg);
+  background: var(--fy-bg);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  color-scheme: light;
+}
+
+.fy-shell.fy-dark {
+  --fy-bg: #0a0e0b;
+  --fy-muted: #111712;
+  --fy-card: #172019;
+  --fy-fg: #e7eee9;
+  --fy-muted-fg: #9ba69f;
+  --fy-border: #243029;
+  --fy-faint: #8d9891;
+  --fy-hatch: #5f6d65;
+  --fy-text: var(--fy-400);
+  --fy-mark: var(--fy-400);
+  --fy-strong: color-mix(in oklab, var(--fy-400) 38%, #eef4f0);
+  --fy-line: color-mix(in oklab, var(--fy-400) 55%, transparent);
+  --fy-soft: color-mix(in oklab, var(--fy-a) 24%, #172019);
+  --fy-mark-bg: color-mix(in oklab, var(--fy-a) 45%, transparent);
+  --fy-amber: #f0b45a;
+  --fy-amber-bg: rgb(240 180 90 / 0.14);
+  --fy-rose: #f39191;
+  --fy-rose-bg: rgb(243 145 145 / 0.14);
+  --fy-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 14px 30px -16px rgb(0 0 0 / 0.7);
+  --fy-pop: 0 0 0 1px var(--fy-border), 0 24px 60px -20px rgb(0 0 0 / 0.8);
+
+  --status-available-fg: #6ee7b7;
+  --status-available-bg: rgba(16, 158, 108, 0.18);
+  --status-available-border: rgba(110, 231, 183, 0.3);
+  --status-occupied-fg: #d1e7dd;
+  --status-occupied-bg: rgba(29, 115, 71, 0.28);
+  --status-occupied-border: rgba(110, 231, 183, 0.25);
+  --status-reserved-fg: #93c5fd;
+  --status-reserved-bg: rgba(59, 91, 219, 0.22);
+  --status-reserved-border: rgba(147, 197, 253, 0.28);
+  --status-cleaning-fg: #f0b45a;
+  --status-cleaning-bg: rgba(240, 180, 90, 0.16);
+  --status-cleaning-border: rgba(240, 180, 90, 0.3);
+  --status-maintenance-fg: #f39191;
+  --status-maintenance-bg: rgba(243, 145, 145, 0.16);
+  --status-maintenance-border: rgba(243, 145, 145, 0.3);
+
+  --brand-navy: var(--fy-fg);
+  --brand-navy-hover: var(--fy-400);
+  --gradient-bar: linear-gradient(180deg, var(--fy-400) 0%, var(--fy-700) 100%);
+  --gradient-bar-soft: linear-gradient(180deg, color-mix(in oklab, var(--fy-a) 55%, #172019) 0%, color-mix(in oklab, var(--fy-a) 22%, #172019) 100%);
+  color-scheme: dark;
+}
+
+.fy-shell h1,
+.fy-shell h2,
+.fy-shell h3,
+.fy-shell h4 {
+  color: var(--fy-fg);
+  font-family: var(--font-sans);
+  letter-spacing: -0.025em;
+}
+
+.fy-focus:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--fy-card), 0 0 0 5px var(--fy-600);
+}
+
+.fy-focus-in:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--fy-600);
+}
+
+.fy-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--fy-hatch) 55%, transparent) transparent;
+}
+
+.fy-noscroll {
+  scrollbar-width: none;
+}
+.fy-noscroll::-webkit-scrollbar {
+  display: none;
+}
+
+.fy-primary {
+  color: #f2f8f4 !important;
+  background: linear-gradient(180deg, var(--fy-700), var(--fy-950)) !important;
+  border: 0 !important;
+}
+.fy-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, var(--fy-600), var(--fy-800)) !important;
+}
+
+.fy-ghost {
+  color: var(--fy-fg);
+  background: var(--fy-card);
+  box-shadow: inset 0 0 0 1.5px var(--fy-line);
+}
+.fy-ghost:hover:not(:disabled) {
+  background: var(--fy-soft);
+}
+
+.fy-chip {
+  color: var(--fy-fg);
+  background: var(--fy-card);
+  box-shadow: inset 0 0 0 1.5px var(--fy-line);
+}
+.fy-chip:hover {
+  background: var(--fy-soft);
+}
+
+.fy-hero {
+  color: #f1f8f3;
+  background: linear-gradient(135deg, var(--fy-800) 0%, var(--fy-950) 100%);
+  box-shadow: 0 14px 30px -16px color-mix(in srgb, var(--fy-950) 70%, transparent);
+}
+.fy-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    90% 80% at 100% 100%,
+    color-mix(in srgb, var(--fy-400) 28%, transparent),
+    transparent 60%
+  );
+}
+
+.fy-swirl {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #eef6f1;
+  background: var(--fy-deep);
+}
+.fy-swirl::before {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  z-index: -1;
+  background:
+    repeating-radial-gradient(circle at 78% 70%, transparent 0 14px, var(--fy-swirl) 15px 16px),
+    radial-gradient(70% 60% at 85% 85%, var(--fy-700), transparent 70%),
+    radial-gradient(60% 50% at 10% 0%, var(--fy-950), transparent 70%);
+}
+
+.fy-hatch {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--fy-hatch) 0 2.4px,
+    transparent 2.4px 8px
+  );
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--fy-hatch) 35%, transparent);
+}
+
+.fy-sw-hatch {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--fy-hatch) 0 2px,
+    transparent 2px 5px
+  );
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fy-hatch) 40%, transparent);
+}
+
+.fy-stem::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 1px;
+  height: 10px;
+  transform: translateX(-50%);
+  background: var(--fy-hatch);
+}
+
+/* Harmonisation automatique des classes legacy à l'intérieur de .fy-shell */
+.fy-shell .section-block {
+  background: var(--fy-card);
+  border: 1px solid var(--fy-border);
+  border-radius: 20px;
+  box-shadow: var(--fy-shadow);
+}
+
+.fy-shell .primary-button {
+  background: linear-gradient(180deg, var(--fy-700), var(--fy-950));
+  border-color: transparent;
+  color: #f2f8f4;
+  border-radius: 999px;
+}
+.fy-shell .primary-button:hover:not(:disabled) {
+  background: linear-gradient(180deg, var(--fy-600), var(--fy-800));
+}
+
+.fy-shell .btn-secondary,
+.fy-shell .secondary-btn {
+  background: var(--fy-card);
+  border-color: var(--fy-border);
+  color: var(--fy-fg);
+  border-radius: 999px;
+}
+.fy-shell .btn-secondary:hover,
+.fy-shell .secondary-btn:hover {
+  background: var(--fy-soft);
+  border-color: var(--fy-600);
+}
+
+.fy-shell .btn-accent {
+  background: var(--fy-soft);
+  color: var(--fy-text);
+  border-color: color-mix(in srgb, var(--fy-600) 35%, transparent);
+  border-radius: 999px;
+}
+
+.fy-shell .btn-danger-ghost {
+  border-radius: 999px;
+  background: var(--fy-card);
+}
+
+.fy-shell .hotella-table th,
+.fy-shell .consolidated-sites-table th,
+.fy-shell .admin-table th {
+  background: var(--fy-muted);
+  color: var(--fy-muted-fg);
+  border-bottom: 1px solid var(--fy-border);
+  font-weight: 600;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.fy-shell .hotella-table td,
+.fy-shell .consolidated-sites-table td,
+.fy-shell .admin-table td {
+  color: var(--fy-fg);
+  border-bottom: 1px solid var(--fy-border);
+}
+
+.fy-shell .hotella-table tr:hover td,
+.fy-shell .consolidated-sites-table tr:hover td {
+  background: var(--fy-soft);
+}
+
+.fy-shell .table-responsive {
+  background: var(--fy-card);
+  border-color: var(--fy-border);
+  border-radius: 16px;
+}
+
+.fy-shell .occ-bar-track {
+  background: var(--fy-muted);
+}
+
+.fy-shell .occ-bar-fill {
+  background: linear-gradient(90deg, var(--fy-700), var(--fy-400));
+}
+
+.fy-shell .site-pill {
+  background: var(--fy-soft);
+  color: var(--fy-text);
+  border: 1px solid color-mix(in srgb, var(--fy-600) 25%, transparent);
+}
+
+.fy-shell .readonly-banner {
+  background: var(--fy-soft);
+  border: 1px solid color-mix(in srgb, var(--fy-600) 28%, transparent);
+  color: var(--fy-fg);
+  border-radius: 16px;
+}
+
+.fy-shell .modal-card {
+  background: var(--fy-card);
+  color: var(--fy-fg);
+  border: 1px solid var(--fy-border);
+  border-radius: 22px;
+}
+
+.fy-shell input,
+.fy-shell select,
+.fy-shell textarea {
+  color: var(--fy-fg);
+}
+
+.fy-shell.fy-dark input,
+.fy-shell.fy-dark select,
+.fy-shell.fy-dark textarea {
+  background: var(--fy-muted);
+  border-color: var(--fy-border);
+  color: var(--fy-fg);
+}
+
+.fy-shell .eyebrow {
+  color: var(--fy-text);
+}
+
+/* ==========================================================================
+   LANDING PAGE PUBLIQUE — STYLE KIWI.COM (PORTÉ DEPUIS LAAFIA-SO-V2)
+   Scopé strictement à .kiwi-public pour préserver l'espace Pro & Admin.
+   ========================================================================== */
+
+.kiwi-public {
+  --brand-navy: #1a1a1a;
+  --brand-accent: #007f6b;
+  --brand-accent-hover: #006858;
+  --brand-accent-light: #e5f6f2;
+  --canvas: #ffffff;
+  --surface: #ffffff;
+  --surface-subtle: #f5f5f5;
+  --ink: #1a1a1a;
+  --muted: #595959;
+  --line: #e7e7e7;
+  --line-strong: #c8c8c8;
+  background: #ffffff;
+  color: #1a1a1a;
+  font-family: var(--font-booking), BlinkMacSystemFont, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  letter-spacing: -0.004em;
+}
+
+.kiwi-public button,
+.kiwi-public input,
+.kiwi-public select,
+.kiwi-public textarea {
+  font-family: var(--font-booking), BlinkMacSystemFont, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+.kiwi-public h1,
+.kiwi-public h2,
+.kiwi-public h3,
+.kiwi-public h4 {
+  font-family: var(--font-booking), BlinkMacSystemFont, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  letter-spacing: -0.015em;
+}
+
+.kiwi-public .kiwi-hero-bg {
+  background: linear-gradient(
+    90deg,
+    rgba(205, 241, 232, 0.92) 0%,
+    rgba(226, 246, 240, 0.72) 48%,
+    rgba(244, 250, 248, 0.95) 100%
+  );
+}
+
+.kiwi-public .primary-button {
+  background: #006b5a;
+  border-color: #006b5a;
+  color: #ffffff;
+  border-radius: 8px;
+}
+
+.kiwi-public .primary-button:hover:not(:disabled) {
+  background: #005245;
+  border-color: #005245;
+}
+
+.kiwi-public .btn-secondary {
+  border-radius: 8px;
+  border-color: #1b2226;
+  color: #1b2226;
+  background: #ffffff;
+}
+
+.kiwi-public .no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.kiwi-public .no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

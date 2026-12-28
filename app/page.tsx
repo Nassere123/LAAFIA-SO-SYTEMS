@@ -1,30 +1,44 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
+import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import {
   ArrowRight,
   BedDouble,
   Bell,
   Building2,
   CalendarDays,
+  Check,
   ChevronDown,
   DoorOpen,
+  Flag,
   Globe,
   House,
   LogOut,
   MapPin,
   Menu,
+  Moon,
+  Palette,
   Plus,
   ReceiptText,
   Search,
   Settings,
   ShieldCheck,
   Sparkles,
+  Sun,
   UserRound,
   UsersRound,
   WalletCards,
   X,
 } from 'lucide-react'
+import {
+  E_OUT,
+  FERNLY_ACCENTS,
+  FernlyAvatar,
+  FernlyMagneticButton,
+  FernlyRiseTitle,
+  type FernlyTheme,
+} from '@/components/ui/fernly-primitives'
 
 // Modèles et Magasin
 import {
@@ -84,66 +98,6 @@ interface NotificationItem {
   onClick: () => void
 }
 
-function SpaceSwitcherBar({
-  activeSpace,
-  onSelectSpace,
-  pendingWebCount,
-  pendingOdaceCount,
-}: {
-  activeSpace: AppSpace
-  onSelectSpace: (space: AppSpace) => void
-  pendingWebCount: number
-  pendingOdaceCount: number
-}) {
-  return (
-    <div className="space-switcher-bar" role="region" aria-label="Sélecteur d'espaces prototype">
-      <div className="space-switcher-inner">
-        <div className="space-switcher-tabs">
-          <button
-            type="button"
-            className={`space-tab-btn ${activeSpace === 'public' ? 'active' : ''}`}
-            onClick={() => onSelectSpace('public')}
-          >
-            <Globe />
-            <span>Catalogue Public</span>
-          </button>
-          <button
-            type="button"
-            className={`space-tab-btn ${activeSpace === 'traveler' ? 'active' : ''}`}
-            onClick={() => onSelectSpace('traveler')}
-          >
-            <UserRound />
-            <span>Espace Voyageur</span>
-          </button>
-          <button
-            type="button"
-            className={`space-tab-btn ${activeSpace === 'pro' ? 'active' : ''}`}
-            onClick={() => onSelectSpace('pro')}
-          >
-            <Building2 />
-            <span>
-              Espace Pro{pendingWebCount > 0 ? ` (${pendingWebCount})` : ''}
-            </span>
-          </button>
-          <button
-            type="button"
-            className={`space-tab-btn ${activeSpace === 'platform' ? 'active' : ''}`}
-            onClick={() => onSelectSpace('platform')}
-          >
-            <ShieldCheck />
-            <span>
-              Plateforme ODACE{pendingOdaceCount > 0 ? ` (${pendingOdaceCount})` : ''}
-            </span>
-          </button>
-        </div>
-        <span className="space-switcher-hint">
-          <Sparkles size={13} /> Prototype unifié : même inventaire temps réel entre web & réception
-        </span>
-      </div>
-    </div>
-  )
-}
-
 function TopBar({
   onMenu,
   currentUser,
@@ -155,6 +109,10 @@ function TopBar({
   onGlobalSearchSubmit,
   onNewReservation,
   notifications,
+  theme,
+  onToggleTheme,
+  accent,
+  onSelectAccent,
 }: {
   onMenu: () => void
   currentUser: UserProfile
@@ -166,184 +124,335 @@ function TopBar({
   onGlobalSearchSubmit: (e: React.FormEvent) => void
   onNewReservation: () => void
   notifications: NotificationItem[]
+  theme: FernlyTheme
+  onToggleTheme: () => void
+  accent: string
+  onSelectAccent: (hex: string) => void
 }) {
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false)
   const [notifOpen, setNotifOpen] = useState(false)
+  const [paletteOpen, setPaletteOpen] = useState(false)
+  const dark = theme === 'dark'
 
   const todayFormatted = new Intl.DateTimeFormat('fr-FR', {
-    weekday: 'long',
+    weekday: 'short',
     day: 'numeric',
-    month: 'long',
-    year: 'numeric',
+    month: 'short',
     timeZone: 'Africa/Abidjan',
   }).format(new Date())
   const todayLabel = todayFormatted.charAt(0).toUpperCase() + todayFormatted.slice(1)
   const canCreateRes = canPerformAction(currentUser, 'add_reservation')
 
   return (
-    <div className="topbar">
-      <div className="topbar-inner">
-        <div className="topbar-left">
+    <motion.header
+      initial={{ opacity: 0, y: -12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45, ease: E_OUT }}
+      className="relative z-30 flex items-center gap-2 rounded-[22px] bg-[var(--fy-muted)] p-2.5 sm:gap-3 sm:rounded-[26px] sm:px-4 sm:py-3"
+    >
+      <button
+        type="button"
+        onClick={onMenu}
+        aria-label="Ouvrir le menu"
+        className="fy-focus grid h-11 w-11 flex-none place-items-center rounded-full bg-[var(--fy-card)] text-[var(--fy-fg)] lg:hidden"
+      >
+        <Menu className="h-5 w-5" />
+      </button>
+
+      <form
+        className="relative min-w-0 flex-1 sm:max-w-[390px]"
+        onSubmit={onGlobalSearchSubmit}
+        role="search"
+      >
+        <Search
+          className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-[var(--fy-fg)]"
+          aria-hidden="true"
+        />
+        <input
+          type="search"
+          value={globalSearch}
+          onChange={(e) => onGlobalSearchChange(e.target.value)}
+          placeholder="Rechercher un client, logement, réservation…"
+          aria-label="Recherche globale"
+          className="h-11 w-full rounded-full border-0 bg-[var(--fy-card)] pl-11 pr-4 text-[14px] text-[var(--fy-fg)] outline-none placeholder:text-[var(--fy-faint)] focus-visible:shadow-[0_0_0_3px_var(--fy-muted),0_0_0_5px_var(--fy-600)] sm:h-12 sm:pl-12"
+        />
+      </form>
+
+      <div className="hidden min-w-0 flex-col xl:flex">
+        <span className="max-w-[230px] truncate text-[13px] font-semibold text-[var(--fy-fg)]">
+          {residenceName}
+        </span>
+        <span className="text-[11.5px] text-[var(--fy-muted-fg)]">{todayLabel} · Abidjan</span>
+      </div>
+
+      <div className="ml-auto flex items-center gap-1.5 sm:gap-2.5">
+        {canCreateRes && (
           <button
             type="button"
-            className="mobile-menu"
-            onClick={onMenu}
-            aria-label="Ouvrir le menu"
+            onClick={onNewReservation}
+            title="Créer une nouvelle réservation"
+            className="fy-primary fy-focus hidden h-11 items-center gap-2 rounded-full px-4 text-[13.5px] font-medium md:inline-flex"
           >
-            <Menu size={18} />
+            <Plus className="h-4 w-4" />
+            <span>Réservation</span>
           </button>
-          <div className="topbar-establishment">
-            <strong title={residenceName}>{residenceName}</strong>
-            <small>{todayLabel} • Abidjan</small>
-          </div>
+        )}
+
+        {/* Sélecteur d'accent Fernly */}
+        <div className="relative">
+          <motion.button
+            type="button"
+            whileHover={{ y: -2 }}
+            onClick={() => {
+              setPaletteOpen((o) => !o)
+              setNotifOpen(false)
+              setProfileDropdownOpen(false)
+            }}
+            aria-label="Changer la couleur d'accent"
+            aria-expanded={paletteOpen}
+            className="fy-focus grid h-11 w-11 place-items-center rounded-full bg-[var(--fy-card)] text-[var(--fy-fg)] sm:h-12 sm:w-12"
+          >
+            <Palette className="h-[19px] w-[19px]" strokeWidth={1.8} />
+          </motion.button>
+          <AnimatePresence>
+            {paletteOpen && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.94, y: -6 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.96, y: -4, transition: { duration: 0.14 } }}
+                transition={{ duration: 0.22, ease: E_OUT }}
+                className="absolute right-0 top-[calc(100%+10px)] z-50 w-[210px] rounded-[20px] bg-[var(--fy-card)] p-3.5 shadow-[var(--fy-pop)]"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.07em] text-[var(--fy-faint)]">
+                  Accent du thème
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  {FERNLY_ACCENTS.map((a) => {
+                    const active = a.hex.toLowerCase() === accent.toLowerCase()
+                    return (
+                      <button
+                        key={a.id}
+                        type="button"
+                        onClick={() => {
+                          onSelectAccent(a.hex)
+                          setPaletteOpen(false)
+                        }}
+                        className={`fy-focus flex items-center gap-2 rounded-full px-2.5 py-1.5 text-[12.5px] font-medium transition-colors ${
+                          active
+                            ? 'bg-[var(--fy-soft)] text-[var(--fy-fg)] shadow-[inset_0_0_0_1.5px_var(--fy-600)]'
+                            : 'bg-[var(--fy-muted)] text-[var(--fy-muted-fg)] hover:text-[var(--fy-fg)]'
+                        }`}
+                      >
+                        <span
+                          className="grid h-4 w-4 flex-none place-items-center rounded-full text-white"
+                          style={{ background: a.hex }}
+                        >
+                          {active && <Check className="h-2.5 w-2.5" strokeWidth={3} />}
+                        </span>
+                        <span>{a.label}</span>
+                      </button>
+                    )
+                  })}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
-        <form className="topbar-search" onSubmit={onGlobalSearchSubmit} role="search">
-          <Search />
-          <input
-            type="search"
-            value={globalSearch}
-            onChange={(e) => onGlobalSearchChange(e.target.value)}
-            placeholder="Rechercher un client, un logement ou une réservation..."
-            aria-label="Recherche globale"
-          />
-        </form>
-
-        <div className="header-actions">
-          {canCreateRes && (
-            <button
-              type="button"
-              className="primary-button"
-              onClick={onNewReservation}
-              title="Créer une nouvelle réservation"
+        {/* Toggle clair / sombre */}
+        <motion.button
+          type="button"
+          whileHover={{ y: -2 }}
+          onClick={onToggleTheme}
+          aria-label={dark ? 'Passer en mode clair' : 'Passer en mode sombre'}
+          className="fy-focus relative grid h-11 w-11 place-items-center overflow-hidden rounded-full bg-[var(--fy-card)] text-[var(--fy-fg)] sm:h-12 sm:w-12"
+        >
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.span
+              key={theme}
+              initial={{ y: 8, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: -8, opacity: 0 }}
+              transition={{ duration: 0.25, ease: E_OUT }}
             >
-              <Plus />
-              <span className="topbar-cta-label">Nouvelle réservation</span>
-            </button>
-          )}
-
-          {/* Notifications */}
-          <div className="notif-menu-container">
-            <button
-              type="button"
-              className="icon-button"
-              aria-label={`Notifications (${notifications.length})`}
-              aria-expanded={notifOpen}
-              onClick={() => {
-                setNotifOpen(!notifOpen)
-                setProfileDropdownOpen(false)
-              }}
-            >
-              <Bell />
-              {notifications.length > 0 && (
-                <span className="notif-badge">{notifications.length}</span>
+              {dark ? (
+                <Sun className="h-[19px] w-[19px]" strokeWidth={1.8} />
+              ) : (
+                <Moon className="h-[19px] w-[19px]" strokeWidth={1.8} />
               )}
-            </button>
+            </motion.span>
+          </AnimatePresence>
+        </motion.button>
 
+        {/* Notifications */}
+        <div className="relative">
+          <motion.button
+            type="button"
+            whileHover={{ y: -2 }}
+            aria-label={`Notifications (${notifications.length})`}
+            aria-expanded={notifOpen}
+            onClick={() => {
+              setNotifOpen(!notifOpen)
+              setProfileDropdownOpen(false)
+              setPaletteOpen(false)
+            }}
+            className="fy-focus relative grid h-11 w-11 place-items-center rounded-full bg-[var(--fy-card)] text-[var(--fy-fg)] sm:h-12 sm:w-12"
+          >
+            <Bell className="h-[19px] w-[19px]" strokeWidth={1.8} />
+            {notifications.length > 0 && (
+              <span className="absolute right-[10px] top-[10px] grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[var(--fy-rose)] px-1 text-[10px] font-bold text-white shadow-[0_0_0_2px_var(--fy-card)]">
+                {notifications.length}
+              </span>
+            )}
+          </motion.button>
+
+          <AnimatePresence>
             {notifOpen && (
-              <div className="notif-dropdown-panel" onClick={(e) => e.stopPropagation()}>
-                <div className="notif-dropdown-header">
-                  <strong>Événements à traiter</strong>
-                  <span>{notifications.length} actif(s)</span>
+              <motion.div
+                initial={{ opacity: 0, scale: 0.94, y: -6 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.96, y: -4, transition: { duration: 0.14 } }}
+                transition={{ duration: 0.22, ease: E_OUT }}
+                className="fixed inset-x-3 top-[116px] z-50 rounded-[20px] bg-[var(--fy-card)] p-4 shadow-[var(--fy-pop)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-[calc(100%+10px)] sm:w-[360px]"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="mb-3 flex items-center justify-between">
+                  <p className="text-[15px] font-semibold text-[var(--fy-fg)]">Notifications</p>
+                  <span className="rounded-full bg-[var(--fy-soft)] px-2.5 py-0.5 text-[11.5px] font-semibold text-[var(--fy-text)]">
+                    {notifications.length} actif(s)
+                  </span>
                 </div>
-                <div className="notif-list">
+                <div className="fy-scroll grid max-h-[340px] gap-1.5 overflow-y-auto">
                   {notifications.length > 0 ? (
                     notifications.map((item) => (
                       <button
                         key={item.id}
                         type="button"
-                        className="notif-item"
                         onClick={() => {
                           setNotifOpen(false)
                           item.onClick()
                         }}
+                        className="fy-focus flex w-full items-start gap-3 rounded-[14px] bg-[var(--fy-soft)]/70 p-2.5 text-left transition-colors hover:bg-[var(--fy-muted)]"
                       >
-                        <span className="notif-item-icon">
+                        <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-[var(--fy-card)] text-[var(--fy-text)] shadow-xs">
                           {item.kind === 'pending' ? (
-                            <CalendarDays />
+                            <CalendarDays className="h-4 w-4" />
                           ) : item.kind === 'cleaning' ? (
-                            <Sparkles />
+                            <Sparkles className="h-4 w-4" />
                           ) : (
-                            <WalletCards />
+                            <WalletCards className="h-4 w-4" />
                           )}
                         </span>
-                        <div>
-                          <strong>{item.title}</strong>
-                          <small>{item.detail}</small>
-                        </div>
+                        <span className="min-w-0">
+                          <strong className="block truncate text-[13px] font-semibold text-[var(--fy-fg)]">
+                            {item.title}
+                          </strong>
+                          <small className="block text-[12px] text-[var(--fy-muted-fg)]">
+                            {item.detail}
+                          </small>
+                        </span>
                       </button>
                     ))
                   ) : (
-                    <div className="empty-list" style={{ padding: '24px 16px' }}>
+                    <p className="py-6 text-center text-[13px] text-[var(--fy-faint)]">
                       Aucune alerte en attente.
-                    </div>
+                    </p>
                   )}
                 </div>
-              </div>
+              </motion.div>
             )}
-          </div>
+          </AnimatePresence>
+        </div>
 
-          {/* Menu profil & RBAC multi-exploitants */}
-          <div className="profile-menu-container">
-            <button
-              type="button"
-              className="profile"
-              aria-expanded={profileDropdownOpen}
-              onClick={() => {
-                setProfileDropdownOpen(!profileDropdownOpen)
-                setNotifOpen(false)
-              }}
-              title="Changer de compte démo (Multi-exploitants & RBAC)"
-            >
-              <span className="avatar">{currentUser.avatarInitials}</span>
-              <span className="profile-copy">
-                <strong>{currentUser.name}</strong>
-                <small>{currentUser.roleLabel}</small>
+        {/* Profil & bascule RBAC multi-exploitants */}
+        <div className="relative">
+          <button
+            type="button"
+            aria-expanded={profileDropdownOpen}
+            onClick={() => {
+              setProfileDropdownOpen(!profileDropdownOpen)
+              setNotifOpen(false)
+              setPaletteOpen(false)
+            }}
+            title="Changer de compte démo (Multi-exploitants & RBAC)"
+            className="fy-focus flex items-center gap-2.5 rounded-full bg-[var(--fy-card)] py-1 pl-1 pr-2.5 text-left transition-colors hover:bg-[var(--fy-soft)]"
+          >
+            <FernlyAvatar name={currentUser.name} size={38} />
+            <span className="hidden min-w-0 sm:grid">
+              <span className="max-w-[140px] truncate text-[13.5px] font-semibold leading-tight text-[var(--fy-fg)]">
+                {currentUser.name}
               </span>
-              <ChevronDown />
-            </button>
+              <span className="max-w-[140px] truncate text-[11.5px] text-[var(--fy-muted-fg)]">
+                {currentUser.roleLabel}
+              </span>
+            </span>
+            <ChevronDown className="hidden h-4 w-4 text-[var(--fy-muted-fg)] sm:block" />
+          </button>
 
+          <AnimatePresence>
             {profileDropdownOpen && (
-              <div className="profile-dropdown-panel" onClick={(e) => e.stopPropagation()}>
-                <h4>Comptes démo (Multi-organisations)</h4>
-                {demoUsers
-                  .filter((u) => u.role !== 'platform_admin')
-                  .map((user) => (
-                    <button
-                      key={user.id}
-                      type="button"
-                      className={`profile-role-option ${currentUser.id === user.id ? 'active' : ''}`}
-                      onClick={() => {
-                        onSwitchUser(user)
-                        setProfileDropdownOpen(false)
-                      }}
-                    >
-                      <span className="avatar-mini">{user.avatarInitials}</span>
-                      <div>
-                        <strong>{user.name}</strong>
-                        <small>
-                          {user.roleLabel} • {user.roleBadge}
-                        </small>
-                      </div>
-                    </button>
-                  ))}
+              <motion.div
+                initial={{ opacity: 0, scale: 0.94, y: -6 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.96, y: -4, transition: { duration: 0.14 } }}
+                transition={{ duration: 0.22, ease: E_OUT }}
+                className="absolute right-0 top-[calc(100%+10px)] z-50 w-[310px] rounded-[20px] bg-[var(--fy-card)] p-3 shadow-[var(--fy-pop)]"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <p className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-[0.07em] text-[var(--fy-faint)]">
+                  Comptes démo (Multi-organisations)
+                </p>
+                <div className="grid gap-1">
+                  {demoUsers
+                    .filter((u) => u.role !== 'platform_admin')
+                    .map((user) => {
+                      const active = currentUser.id === user.id
+                      return (
+                        <button
+                          key={user.id}
+                          type="button"
+                          onClick={() => {
+                            onSwitchUser(user)
+                            setProfileDropdownOpen(false)
+                          }}
+                          className={`fy-focus flex w-full items-center gap-2.5 rounded-[14px] px-2.5 py-2 text-left transition-colors ${
+                            active
+                              ? 'bg-[var(--fy-soft)] shadow-[inset_0_0_0_1.5px_var(--fy-600)]'
+                              : 'hover:bg-[var(--fy-muted)]'
+                          }`}
+                        >
+                          <FernlyAvatar name={user.name} size={32} />
+                          <span className="min-w-0 flex-1">
+                            <strong className="block truncate text-[13px] font-semibold text-[var(--fy-fg)]">
+                              {user.name}
+                            </strong>
+                            <small className="block truncate text-[11px] text-[var(--fy-muted-fg)]">
+                              {user.roleLabel} · {user.roleBadge}
+                            </small>
+                          </span>
+                          {active && <Check className="h-4 w-4 text-[var(--fy-text)]" />}
+                        </button>
+                      )
+                    })}
+                </div>
                 <button
                   type="button"
-                  className="profile-logout-btn"
                   onClick={() => {
                     setProfileDropdownOpen(false)
                     onLogout()
                   }}
+                  className="fy-focus mt-2 flex w-full items-center gap-2 border-t border-[var(--fy-border)] px-2.5 pb-1 pt-2.5 text-[13px] font-semibold text-[var(--fy-rose)]"
                 >
-                  <LogOut />
+                  <LogOut className="h-4 w-4" />
                   <span>Se déconnecter</span>
                 </button>
-              </div>
+              </motion.div>
             )}
-          </div>
+          </AnimatePresence>
         </div>
       </div>
-    </div>
+    </motion.header>
   )
 }
 
@@ -351,26 +460,30 @@ function PageHeader({
   view,
   currentUser,
   residenceName,
+  onNewReservation,
+  onQuickCheckin,
 }: {
   view: string
   currentUser: UserProfile
   residenceName: string
+  onNewReservation?: () => void
+  onQuickCheckin?: () => void
 }) {
   const titles: Record<string, string> = {
-    dashboard: `Tableau de bord — ${currentUser.name.split(' ')[0]}`,
-    studios: 'Hébergements, Ménage & Publication',
-    checkin: 'Enregistrement d’arrivée (Check-in)',
+    dashboard: `Tableau de bord`,
+    studios: 'Hébergements & Ménage',
+    checkin: 'Check-in comptoir',
     reservations: 'Réservations & Planning',
     clients: 'Répertoire des clients',
     payments: 'Caisse & Encaissements',
     expenses:
       currentUser.role === 'receptionist' ? 'Achats & Fournitures' : 'Dépenses & Exploitation',
     visitors: 'Registre des visiteurs',
-    admin: 'Établissements, Tarifs & Audit',
+    admin: 'Établissements & Audit',
   }
 
   const subtitles: Record<string, string> = {
-    dashboard: `Vue opérationnelle du jour pour ${residenceName}.`,
+    dashboard: `Bonjour ${currentUser.name.split(' ')[0]} — vue opérationnelle du jour pour ${residenceName}.`,
     studios: 'Statuts temps réel, validation ménage, maintenance, tarifs et publication en ligne.',
     checkin: 'Enregistrez le client, attribuez un logement prêt et émettez le reçu interne.',
     reservations: 'Demandes web et comptoir réunies sur un seul calendrier.',
@@ -384,26 +497,34 @@ function PageHeader({
     admin: 'Gestion de votre parc immobilier, tarifs, équipe et journal d’audit.',
   }
 
-  const eyebrows: Record<string, string> = {
-    dashboard: currentUser.organization_name || 'Espace professionnel',
-    studios: 'Inventaire & Ménage',
-    checkin: 'Accueil comptoir',
-    reservations: 'Planning unifié',
-    clients: 'Base clients',
-    payments: 'Trésorerie & Reçus',
-    expenses: currentUser.role === 'receptionist' ? 'Petite caisse' : 'Finances',
-    visitors: 'Sécurité',
-    admin: 'Gestion du parc',
-  }
+  const canCreateRes = canPerformAction(currentUser, 'add_reservation')
+  const canCheckin = canPerformAction(currentUser, 'checkin')
 
   return (
-    <header className="page-header">
+    <div className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 px-1 sm:mb-6 sm:px-0">
       <div>
-        <p className="eyebrow">{eyebrows[view] ?? 'Laafia So'}</p>
-        <h1>{titles[view] ?? 'Tableau de bord'}</h1>
-        <p className="subtitle">{subtitles[view] ?? subtitles.dashboard}</p>
+        <FernlyRiseTitle text={titles[view] ?? 'Tableau de bord'} id={`fy-h-${view}`} />
+        <p className="mt-1.5 text-[14.5px] text-[var(--fy-muted-fg)]">
+          {subtitles[view] ?? subtitles.dashboard}
+        </p>
       </div>
-    </header>
+      {view === 'dashboard' && (canCreateRes || canCheckin) && (
+        <div className="flex w-full flex-wrap gap-2.5 sm:w-auto [&>*]:flex-1 sm:[&>*]:flex-none">
+          {canCreateRes && onNewReservation && (
+            <FernlyMagneticButton variant="primary" onClick={onNewReservation}>
+              <Plus className="h-[18px] w-[18px]" />
+              Nouvelle réservation
+            </FernlyMagneticButton>
+          )}
+          {canCheckin && onQuickCheckin && (
+            <FernlyMagneticButton variant="ghost" onClick={onQuickCheckin}>
+              <DoorOpen className="h-[18px] w-[18px]" />
+              Check-in comptoir
+            </FernlyMagneticButton>
+          )}
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -416,8 +537,10 @@ function Sidebar({
   selectedResidenceId,
   onSelectResidence,
   studiosCount,
+  occupiedCount,
   pendingCount,
   currentUser,
+  onOpenPublicCatalog,
   onLogout,
 }: {
   view: string
@@ -428,8 +551,10 @@ function Sidebar({
   selectedResidenceId: string
   onSelectResidence: (id: string) => void
   studiosCount: number
+  occupiedCount: number
   pendingCount: number
   currentUser: UserProfile
+  onOpenPublicCatalog: () => void
   onLogout: () => void
 }) {
   const [propertyDropdownOpen, setPropertyDropdownOpen] = useState(false)
@@ -439,6 +564,7 @@ function Sidebar({
   const canSwitchSite =
     (currentUser.role === 'manager' || currentUser.role === 'admin') && residences.length > 1
   const isHousekeeping = currentUser.role === 'housekeeping'
+  const occupancyPct = studiosCount > 0 ? Math.round((occupiedCount / studiosCount) * 100) : 0
 
   const operationItems = isHousekeeping
     ? [
@@ -449,13 +575,13 @@ function Sidebar({
         { label: 'Tableau de bord', icon: House, view: 'dashboard' },
         { label: 'Hébergements', icon: BedDouble, view: 'studios', badge: studiosCount },
         {
-          label: 'Réservations & Planning',
+          label: 'Réservations',
           icon: CalendarDays,
           view: 'reservations',
           badge: pendingCount > 0 ? pendingCount : undefined,
         },
         ...(canPerformAction(currentUser, 'checkin')
-          ? [{ label: 'Check-in comptoir', icon: DoorOpen, view: 'checkin' }]
+          ? [{ label: 'Check-in', icon: DoorOpen, view: 'checkin' }]
           : []),
         { label: 'Clients', icon: UsersRound, view: 'clients' },
       ]
@@ -483,266 +609,282 @@ function Sidebar({
     icon: typeof House
     view: string
     badge?: number
-  }) => (
-    <button
-      key={itemView}
-      type="button"
-      className={`nav-item ${view === itemView ? 'active' : ''}`}
-      onClick={() => {
-        setView(itemView)
-        onClose()
-      }}
-    >
-      <Icon />
-      <span>{label}</span>
-      {typeof badge === 'number' && <span className="nav-pill">{badge}</span>}
-    </button>
-  )
-
-  return (
-    <>
-      {open && <div className="sidebar-backdrop" onClick={onClose} aria-hidden="true" />}
-      <aside className={`sidebar ${open ? 'open' : ''}`} aria-label="Menu principal">
-        <div className="brand brand-logo-main">
-          <div className="brand-lockup">
-            <img src="/logo.png" alt="Laafia So" className="sidebar-main-logo" />
-            <div className="brand-text">
-              <strong>Laafia So</strong>
-              <span>{currentUser.organization_name || 'Gestion hôtelière'}</span>
-            </div>
-          </div>
-          <button
-            type="button"
-            className="close-sidebar"
-            onClick={onClose}
-            aria-label="Fermer le menu"
-          >
-            <X size={16} />
-          </button>
-        </div>
-
-        {/* Sélecteur d'établissement (strictement limité à l'organisation de l'utilisateur) */}
-        <div className="property-selector-wrap">
-          <button
-            type="button"
-            className="property-selector-btn"
-            onClick={() => canSwitchSite && setPropertyDropdownOpen(!propertyDropdownOpen)}
-            title={
-              canSwitchSite
-                ? 'Changer d’établissement dans votre organisation'
-                : 'Établissement assigné'
-            }
-          >
-            <span className="property-icon">
-              {isGlobal ? <Building2 /> : <House />}
+  }) => {
+    const active = view === itemView
+    return (
+      <li key={itemView} className="relative">
+        {active && (
+          <motion.span
+            layoutId="fy-pro-nav-rail"
+            aria-hidden="true"
+            transition={{ type: 'spring', bounce: 0, duration: 0.42 }}
+            className="pointer-events-none absolute left-0 top-1/2 z-[1] h-8 w-[5px] -translate-y-1/2 rounded-r-md bg-[var(--fy-700)]"
+          />
+        )}
+        <button
+          type="button"
+          aria-current={active ? 'page' : undefined}
+          onClick={() => {
+            setView(itemView)
+            onClose()
+          }}
+          className={`fy-focus-in relative flex w-full items-center gap-3 px-6 py-2.5 text-left text-[14.5px] transition-colors duration-200 ${
+            active
+              ? 'font-semibold text-[var(--fy-fg)]'
+              : 'font-medium text-[var(--fy-muted-fg)] hover:text-[var(--fy-fg)]'
+          }`}
+        >
+          <Icon
+            className={`h-[20px] w-[20px] flex-none transition-colors ${
+              active ? 'text-[var(--fy-mark)]' : ''
+            }`}
+            strokeWidth={1.8}
+          />
+          <span className="truncate">{label}</span>
+          {typeof badge === 'number' && (
+            <span className="ml-auto rounded-md bg-[var(--fy-950)] px-[7px] py-0.5 text-[10.5px] font-semibold text-[#f0f7f2] tabular-nums">
+              {badge}
             </span>
-            <div className="property-info">
-              <strong>
-                {isGlobal
-                  ? `Tous mes sites (${residences.length})`
-                  : activeRes?.name || 'Établissement'}
-              </strong>
-              <small>
-                {isGlobal
-                  ? currentUser.organization_name
-                  : `${activeRes?.neighborhood ? `${activeRes.neighborhood}, ` : ''}${activeRes?.city}`}
-              </small>
-            </div>
-            {canSwitchSite && <ChevronDown />}
-          </button>
+          )}
+        </button>
+      </li>
+    )
+  }
 
-          {propertyDropdownOpen && canSwitchSite && (
-            <div className="property-dropdown-menu" onClick={(e) => e.stopPropagation()}>
+  const sidebarContent = (
+    <div className="flex h-full flex-col">
+      <div className="flex items-center justify-between gap-2.5 px-5 pb-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="min-w-0">
+            <strong className="block truncate text-[19px] font-semibold leading-tight tracking-[-0.03em] text-[var(--fy-fg)]">
+              YaPlace
+            </strong>
+            <span className="block truncate text-[11px] font-medium text-[var(--fy-muted-fg)]">
+              {currentUser.organization_name || 'Gestion hôtelière'}
+            </span>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Fermer le menu"
+          className="fy-focus grid h-9 w-9 flex-none place-items-center rounded-full bg-[var(--fy-card)] text-[var(--fy-fg)] lg:hidden"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+
+      {/* Sélecteur d'établissement */}
+      <div className="relative mx-4 mb-5">
+        <button
+          type="button"
+          onClick={() => canSwitchSite && setPropertyDropdownOpen(!propertyDropdownOpen)}
+          title={
+            canSwitchSite
+              ? 'Changer d’établissement dans votre organisation'
+              : 'Établissement assigné'
+          }
+          className="fy-focus flex w-full items-center gap-2.5 rounded-[16px] bg-[var(--fy-card)] p-2.5 text-left shadow-[var(--fy-shadow)] transition-colors hover:bg-[var(--fy-soft)]"
+        >
+          <span className="grid h-9 w-9 flex-none place-items-center rounded-[11px] bg-[var(--fy-soft)] text-[var(--fy-text)]">
+            {isGlobal ? <Building2 className="h-4 w-4" /> : <House className="h-4 w-4" />}
+          </span>
+          <span className="min-w-0 flex-1">
+            <strong className="block truncate text-[12.5px] font-semibold text-[var(--fy-fg)]">
+              {isGlobal
+                ? `Tous mes sites (${residences.length})`
+                : activeRes?.name || 'Établissement'}
+            </strong>
+            <small className="block truncate text-[11px] text-[var(--fy-muted-fg)]">
+              {isGlobal
+                ? currentUser.organization_name
+                : `${activeRes?.neighborhood ? `${activeRes.neighborhood}, ` : ''}${activeRes?.city}`}
+            </small>
+          </span>
+          {canSwitchSite && <ChevronDown className="h-4 w-4 flex-none text-[var(--fy-muted-fg)]" />}
+        </button>
+
+        {propertyDropdownOpen && canSwitchSite && (
+          <div
+            className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 grid gap-1 rounded-[16px] bg-[var(--fy-card)] p-1.5 shadow-[var(--fy-pop)]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => {
+                onSelectResidence('all')
+                setPropertyDropdownOpen(false)
+              }}
+              className={`flex w-full items-center justify-between gap-2 rounded-[11px] px-2.5 py-2 text-left text-[12.5px] font-medium ${
+                selectedResidenceId === 'all'
+                  ? 'fy-primary'
+                  : 'text-[var(--fy-fg)] hover:bg-[var(--fy-muted)]'
+              }`}
+            >
+              <span className="inline-flex min-w-0 items-center gap-2 truncate">
+                <Building2 className="h-3.5 w-3.5 flex-none" />
+                Tous mes sites
+              </span>
+              <span className="rounded-full bg-black/10 px-2 py-0.5 text-[10px] font-semibold">
+                Org
+              </span>
+            </button>
+            {residences.map((res) => (
               <button
+                key={res.id}
                 type="button"
-                className={`property-dropdown-item ${selectedResidenceId === 'all' ? 'active' : ''}`}
                 onClick={() => {
-                  onSelectResidence('all')
+                  onSelectResidence(res.id)
                   setPropertyDropdownOpen(false)
                 }}
+                className={`flex w-full items-center justify-between gap-2 rounded-[11px] px-2.5 py-2 text-left text-[12.5px] font-medium ${
+                  selectedResidenceId === res.id
+                    ? 'fy-primary'
+                    : 'text-[var(--fy-fg)] hover:bg-[var(--fy-muted)]'
+                }`}
               >
-                <span className="property-dropdown-item-label">
-                  <Building2 />
-                  Tous mes établissements
+                <span className="inline-flex min-w-0 items-center gap-2 truncate">
+                  <MapPin className="h-3.5 w-3.5 flex-none" />
+                  <span className="truncate">{res.name}</span>
                 </span>
-                <span className="badge">Org</span>
+                <span className="rounded-full bg-black/10 px-2 py-0.5 text-[10px] font-semibold">
+                  {res.code}
+                </span>
               </button>
-              {residences.map((res) => (
-                <button
-                  key={res.id}
-                  type="button"
-                  className={`property-dropdown-item ${selectedResidenceId === res.id ? 'active' : ''}`}
-                  onClick={() => {
-                    onSelectResidence(res.id)
-                    setPropertyDropdownOpen(false)
-                  }}
-                >
-                  <span className="property-dropdown-item-label">
-                    <MapPin />
-                    {res.name}
-                  </span>
-                  <span className="badge">{res.code}</span>
-                </button>
-              ))}
-            </div>
-          )}
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Navigation principale */}
+      <nav aria-label="Navigation principale" className="flex-1 space-y-5">
+        <div>
+          <p className="px-6 pb-2 text-[11px] font-semibold uppercase tracking-[0.07em] text-[var(--fy-faint)]">
+            Exploitation
+          </p>
+          <ul className="space-y-0.5">{operationItems.map(renderNavItem)}</ul>
         </div>
 
-        <nav aria-label="Navigation principale">
-          <div className="nav-section">
-            <p className="nav-label">Exploitation</p>
-            {operationItems.map(renderNavItem)}
+        {financeItems.length > 0 && (
+          <div>
+            <p className="px-6 pb-2 text-[11px] font-semibold uppercase tracking-[0.07em] text-[var(--fy-faint)]">
+              Caisse & Sécurité
+            </p>
+            <ul className="space-y-0.5">{financeItems.map(renderNavItem)}</ul>
           </div>
+        )}
 
-          {financeItems.length > 0 && (
-            <div className="nav-section">
-              <p className="nav-label">Caisse & Sécurité</p>
-              {financeItems.map(renderNavItem)}
-            </div>
-          )}
-
-          {currentUser.role === 'admin' && (
-            <div className="nav-section">
-              <p className="nav-label">Mon organisation</p>
+        {currentUser.role === 'admin' && (
+          <div>
+            <p className="px-6 pb-2 text-[11px] font-semibold uppercase tracking-[0.07em] text-[var(--fy-faint)]">
+              Général
+            </p>
+            <ul className="space-y-0.5">
               {renderNavItem({
                 label: 'Établissements & Audit',
                 icon: Settings,
                 view: 'admin',
               })}
-            </div>
-          )}
-        </nav>
-
-        <div className="sidebar-bottom">
-          <div className="support-note">
-            <span className="support-icon">
-              <Sparkles />
-            </span>
-            <div>
-              <strong>{currentUser.roleBadge}</strong>
-              <small>{studiosCount} hébergement(s) autorisé(s)</small>
-            </div>
+            </ul>
           </div>
+        )}
+      </nav>
 
-          <button type="button" className="nav-item logout" onClick={onLogout}>
-            <LogOut />
-            <span>Se déconnecter</span>
+      {/* Carte Swirl Fernly en bas de sidebar */}
+      <div className="mt-5 space-y-2.5 px-4">
+        <div className="fy-swirl rounded-[20px] px-4 pb-4 pt-4">
+          <span className="grid h-7 w-7 place-items-center rounded-full bg-[#eef6f1] text-[#071a10]">
+            <Flag className="h-3.5 w-3.5" strokeWidth={2.2} />
+          </span>
+          <p className="mt-3 text-[16.5px] font-semibold leading-[1.2] tracking-[-0.02em] text-[#eef6f1]">
+            {currentUser.roleBadge}
+          </p>
+          <p className="mt-1 text-[12px] text-[#b9d4c3]">
+            {occupiedCount}/{studiosCount} occupé(s) · {occupancyPct}% du parc
+          </p>
+          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#eef6f1]/20">
+            <motion.div
+              className="h-full origin-left rounded-full bg-[#eef6f1]"
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: Math.max(0.04, occupancyPct / 100) }}
+              transition={{ duration: 0.9, ease: E_OUT, delay: 0.2 }}
+            />
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setView(isHousekeeping ? 'studios' : 'reservations')
+              onClose()
+            }}
+            className="mt-4 block w-full rounded-full bg-[var(--fy-800)] py-2 text-center text-[13px] font-semibold text-[#f1f8f3] transition-colors hover:bg-[var(--fy-700)]"
+          >
+            {isHousekeeping ? 'Voir les chambres' : 'Ouvrir le planning'}
           </button>
         </div>
-      </aside>
-    </>
+
+        <button
+          type="button"
+          onClick={() => {
+            onOpenPublicCatalog()
+            onClose()
+          }}
+          className="fy-focus flex w-full items-center justify-center gap-2 rounded-full bg-[var(--fy-card)] py-2 text-[13px] font-medium text-[var(--fy-fg)] transition-colors hover:bg-[var(--fy-soft)]"
+        >
+          <Globe className="h-4 w-4" />
+          <span>Voir le site public</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onLogout}
+          className="fy-focus flex w-full items-center justify-center gap-2 rounded-full py-2 text-[13px] font-medium text-[var(--fy-muted-fg)] transition-colors hover:bg-[var(--fy-rose-bg)] hover:text-[var(--fy-rose)]"
+        >
+          <LogOut className="h-4 w-4" />
+          <span>Se déconnecter</span>
+        </button>
+      </div>
+    </div>
   )
-}
-
-function LoginView({ onLogin }: { onLogin: (user: UserProfile) => void }) {
-  const [identifier, setIdentifier] = useState('admin.laafiaso')
-  const [password, setPassword] = useState('demo1234')
-  const [loginError, setLoginError] = useState<string | null>(null)
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    setLoginError(null)
-    const matched = demoUsers.find(
-      (u) => u.username.toLowerCase() === identifier.trim().toLowerCase()
-    )
-    if (!matched || !password.trim()) {
-      setLoginError('Identifiant inconnu ou mot de passe manquant. Aucune session ouverte.')
-      return
-    }
-    onLogin(matched)
-  }
 
   return (
-    <main className="login-shell">
-      <section className="login-hero">
-        <div className="login-hero-brand">
-          <img src="/logo.png" alt="Laafia So" />
-          <div>
-            <strong>Laafia So</strong>
-            <span>Plateforme de réservation & gestion hôtelière</span>
-          </div>
-        </div>
+    <>
+      {/* Desktop sidebar flottante Fernly */}
+      <motion.aside
+        aria-label="Menu principal"
+        initial={{ opacity: 0, x: -18 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.55, ease: E_OUT }}
+        className="fy-scroll hidden h-full w-[244px] flex-none flex-col overflow-y-auto overscroll-contain rounded-[26px] bg-[var(--fy-muted)] pb-4 pt-5 lg:flex xl:w-[264px]"
+      >
+        {sidebarContent}
+      </motion.aside>
 
-        <div className="login-hero-copy">
-          <p className="eyebrow">Côte d&apos;Ivoire • Multi-exploitants</p>
-          <h2>Un seul planning pour vos réservations en ligne et votre comptoir.</h2>
-          <p>
-            Chaque exploitant dispose d’un espace isolé pour ses établissements, ses équipes, ses
-            encaissements en FCFA et ses publications sur le catalogue Laafia So.
-          </p>
-        </div>
-
-        <div className="login-hero-points">
-          <div>
-            <strong>Multi-org</strong>
-            <small>Données 100 % cloisonnées</small>
+      {/* Mobile drawer */}
+      <AnimatePresence>
+        {open && (
+          <div className="fixed inset-0 z-50 lg:hidden">
+            <motion.button
+              type="button"
+              aria-label="Fermer le menu"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={onClose}
+              className="absolute inset-0 bg-[rgb(13_24_17/0.42)] backdrop-blur-[2px]"
+            />
+            <motion.aside
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={{ duration: 0.28, ease: E_OUT }}
+              className="fy-scroll relative h-full w-[280px] max-w-[85vw] overflow-y-auto bg-[var(--fy-muted)] pb-5 pt-5 shadow-2xl"
+            >
+              {sidebarContent}
+            </motion.aside>
           </div>
-          <div>
-            <strong>XOF / FCFA</strong>
-            <small>Wave, OM, MTN, Espèces</small>
-          </div>
-          <div>
-            <strong>RBAC</strong>
-            <small>6 profils distincts</small>
-          </div>
-        </div>
-      </section>
-
-      <div className="login-panel-wrap">
-        <section className="login-card" aria-labelledby="login-title">
-          <div className="login-heading">
-            <p className="eyebrow">Mode Prototype</p>
-            <h1 id="login-title">Connexion</h1>
-            <p>Choisissez un profil de démonstration ou saisissez un identifiant valide.</p>
-          </div>
-
-          <div className="demo-login-grid">
-            {demoUsers.map((u) => (
-              <button
-                key={u.id}
-                type="button"
-                className="demo-login-card"
-                onClick={() => onLogin(u)}
-              >
-                <span className="avatar-badge">{u.avatarInitials}</span>
-                <strong>{u.name}</strong>
-                <small>{u.roleLabel}</small>
-              </button>
-            ))}
-          </div>
-
-          <form onSubmit={handleSubmit}>
-            {loginError && <div className="form-error">{loginError}</div>}
-            <label>
-              Identifiant
-              <input
-                name="identifier"
-                value={identifier}
-                onChange={(e) => setIdentifier(e.target.value)}
-                autoComplete="username"
-                placeholder="admin.laafiaso / aminata.bassam / mariam.reception"
-                required
-              />
-            </label>
-            <label>
-              Mot de passe
-              <input
-                name="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete="current-password"
-                required
-              />
-            </label>
-            <button className="primary-button login-button" type="submit">
-              <span>Se connecter</span>
-              <ArrowRight />
-            </button>
-          </form>
-        </section>
-      </div>
-    </main>
+        )}
+      </AnimatePresence>
+    </>
   )
 }
 
@@ -750,10 +892,25 @@ export default function Page() {
   // Espace actif : 'public' pour ouvrir directement sur le catalogue de réservation hôtelier
   const [activeSpace, setActiveSpace] = useState<AppSpace>('public')
   const [isLoggedIn, setIsLoggedIn] = useState(true)
-  const [currentUser, setCurrentUser] = useState<UserProfile>(demoUsers[0]) // Propriétaire Groupe Laafia So
+  const [currentUser, setCurrentUser] = useState<UserProfile>(demoUsers[0]) // Propriétaire Groupe YaPlace
   const [view, setView] = useState('dashboard')
   const [menuOpen, setMenuOpen] = useState(false)
   const [globalSearch, setGlobalSearch] = useState('')
+  const [fyTheme, setFyTheme] = useState<FernlyTheme>('light')
+  const [fyAccent, setFyAccent] = useState<string>('#1d7347')
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const requestedSpace = params.get('space')
+    if (
+      requestedSpace === 'pro' ||
+      requestedSpace === 'platform' ||
+      requestedSpace === 'traveler' ||
+      requestedSpace === 'public'
+    ) {
+      setActiveSpace(requestedSpace)
+    }
+  }, [])
 
   // Filtres synchronisés depuis les KPI
   const [studioInitialFilter, setStudioInitialFilter] = useState('Tous les statuts')
@@ -939,7 +1096,7 @@ export default function Page() {
       pending_hold_hours: 24,
     }
     setResidences((prev) => [enriched, ...prev])
-    appendAudit('RESIDENCE_CREATED', 'RESIDENCE', `Création établissement ${enriched.name} (soumis à validation ODACE).`, {
+    appendAudit('RESIDENCE_CREATED', 'RESIDENCE', `Création établissement ${enriched.name} (soumis à validation YaPlace).`, {
       resId: enriched.id,
       entityId: enriched.id,
     })
@@ -1382,7 +1539,7 @@ export default function Page() {
           residence_name: res.name,
           decision,
           reason,
-          performed_by: 'Admin ODACE',
+          performed_by: 'Admin YaPlace',
           timestamp: new Date().toISOString(),
         },
         ...prev,
@@ -1407,26 +1564,18 @@ export default function Page() {
   // =========================================================================
   if (activeSpace === 'public') {
     return (
-      <>
-        <SpaceSwitcherBar
-          activeSpace={activeSpace}
-          onSelectSpace={setActiveSpace}
-          pendingWebCount={pendingWebCount}
-          pendingOdaceCount={pendingOdaceCount}
-        />
-        <PublicCatalogView
-          residences={residences}
-          studios={studios}
-          stays={stays}
-          reservations={reservations}
-          traveler={demoTraveler}
-          onSubmitWebReservation={(res) =>
-            handleAddReservation(res, `${res.client_name} (Web)`)
-          }
-          onOpenTravelerSpace={() => setActiveSpace('traveler')}
-          onOpenProSpace={() => setActiveSpace('pro')}
-        />
-      </>
+      <PublicCatalogView
+        residences={residences}
+        studios={studios}
+        stays={stays}
+        reservations={reservations}
+        traveler={demoTraveler}
+        onSubmitWebReservation={(res) =>
+          handleAddReservation(res, `${res.client_name} (Web)`)
+        }
+        onOpenTravelerSpace={() => setActiveSpace('traveler')}
+        onOpenProSpace={() => setActiveSpace('pro')}
+      />
     )
   }
 
@@ -1436,12 +1585,6 @@ export default function Page() {
   if (activeSpace === 'traveler') {
     return (
       <>
-        <SpaceSwitcherBar
-          activeSpace={activeSpace}
-          onSelectSpace={setActiveSpace}
-          pendingWebCount={pendingWebCount}
-          pendingOdaceCount={pendingOdaceCount}
-        />
         <TravelerSpaceView
           traveler={demoTraveler}
           reservations={reservations}
@@ -1466,42 +1609,84 @@ export default function Page() {
   }
 
   // =========================================================================
-  // ESPACE 4 : ADMINISTRATION PLATEFORME ODACE (SÉPARÉE DE /PRO)
+  // ESPACE 4 : ADMINISTRATION PLATEFORME YAPLACE (DESIGN SYSTEM FERNLY)
   // =========================================================================
   if (activeSpace === 'platform') {
+    const dark = fyTheme === 'dark'
     return (
-      <>
-        <SpaceSwitcherBar
-          activeSpace={activeSpace}
-          onSelectSpace={setActiveSpace}
-          pendingWebCount={pendingWebCount}
-          pendingOdaceCount={pendingOdaceCount}
-        />
-        <div className="public-shell">
-          <header className="public-header">
-            <div className="public-header-inner">
-              <div className="brand-lockup">
-                <img src="/logo.png" alt="Laafia So" className="sidebar-main-logo" />
-                <div className="brand-text">
-                  <strong>Administration Plateforme ODACE</strong>
-                  <span>Validation établissements, modération & gouvernance</span>
+      <MotionConfig reducedMotion="user">
+        <div
+          className={`fy-shell ${dark ? 'fy-dark' : ''} min-h-dvh w-full`}
+          style={{ '--fy-a': fyAccent } as CSSProperties}
+        >
+          <div className="flex min-h-dvh w-full flex-col gap-3 p-3 sm:gap-[14px] sm:p-4 lg:p-5">
+            <motion.header
+              initial={{ opacity: 0, y: -12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, ease: E_OUT }}
+              className="flex flex-wrap items-center justify-between gap-3 rounded-[22px] bg-[var(--fy-muted)] px-4 py-3 sm:rounded-[26px] sm:px-5"
+            >
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="min-w-0">
+                  <strong className="block truncate text-[17px] font-semibold tracking-[-0.025em] text-[var(--fy-fg)]">
+                    Administration Plateforme YaPlace
+                  </strong>
+                  <span className="block truncate text-[12px] text-[var(--fy-muted-fg)]">
+                    Validation établissements, modération & gouvernance
+                  </span>
                 </div>
               </div>
-              <span className="role-badge admin">Super Admin ODACE</span>
-            </div>
-          </header>
-          <main className="page-container">
-            <OdaceAdminView
-              organizations={organizations}
-              residences={residences}
-              studios={studios}
-              moderationEvents={moderationEvents}
-              onModerateResidence={handleModerateResidence}
-              onOpenPublicCatalog={() => setActiveSpace('public')}
-            />
-          </main>
+
+              <div className="flex items-center gap-2">
+                <div className="hidden items-center gap-1 rounded-full bg-[var(--fy-card)] p-1 sm:flex">
+                  {FERNLY_ACCENTS.map((a) => {
+                    const active = a.hex.toLowerCase() === fyAccent.toLowerCase()
+                    return (
+                      <button
+                        key={a.id}
+                        type="button"
+                        title={`Accent ${a.label}`}
+                        onClick={() => setFyAccent(a.hex)}
+                        className={`grid h-7 w-7 place-items-center rounded-full text-white transition-transform hover:scale-105 ${
+                          active ? 'ring-2 ring-[var(--fy-fg)] ring-offset-2 ring-offset-[var(--fy-card)]' : ''
+                        }`}
+                        style={{ background: a.hex }}
+                      >
+                        {active && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
+                      </button>
+                    )
+                  })}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setFyTheme(dark ? 'light' : 'dark')}
+                  aria-label={dark ? 'Mode clair' : 'Mode sombre'}
+                  className="fy-focus grid h-10 w-10 place-items-center rounded-full bg-[var(--fy-card)] text-[var(--fy-fg)]"
+                >
+                  {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                </button>
+
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--fy-soft)] px-3.5 py-2 text-[12.5px] font-semibold text-[var(--fy-text)]">
+                  <ShieldCheck className="h-4 w-4" />
+                  Super Admin YaPlace
+                </span>
+              </div>
+            </motion.header>
+
+            <main className="fy-scroll flex-1 rounded-[22px] bg-[var(--fy-muted)] px-3 pb-10 pt-6 sm:rounded-[26px] sm:px-6">
+              <OdaceAdminView
+                organizations={organizations}
+                residences={residences}
+                studios={studios}
+                moderationEvents={moderationEvents}
+                onModerateResidence={handleModerateResidence}
+                onOpenPublicCatalog={() => setActiveSpace('public')}
+              />
+            </main>
+          </div>
         </div>
-      </>
+      </MotionConfig>
     )
   }
 
@@ -1510,20 +1695,30 @@ export default function Page() {
   // =========================================================================
   if (!isLoggedIn) {
     return (
-      <>
-        <SpaceSwitcherBar
-          activeSpace={activeSpace}
-          onSelectSpace={setActiveSpace}
-          pendingWebCount={pendingWebCount}
-          pendingOdaceCount={pendingOdaceCount}
-        />
-        <LoginView
-          onLogin={(user) => {
-            handleSwitchUser(user)
-            setIsLoggedIn(true)
-          }}
-        />
-      </>
+      <div className="flex min-h-dvh items-center justify-center bg-[#f5f7f7] px-4">
+        <div className="w-full max-w-md rounded-[14px] border border-[#e3e8ec] bg-white p-8 text-center shadow-[0_8px_28px_rgba(27,34,38,0.06)]">
+          <p className="m-0 text-[22px] font-extrabold text-[#006b5a]">YaPlace</p>
+          <h1 className="m-0 mt-3 text-[22px] font-bold text-[#1a1a1a]">Vous êtes déconnecté</h1>
+          <p className="m-0 mt-1.5 text-[14px] text-[#595959]">
+            Connectez-vous pour accéder à votre espace.
+          </p>
+          <div className="mt-6 flex flex-col gap-2.5">
+            <a
+              href="/connexion"
+              className="inline-flex w-full items-center justify-center rounded-[8px] bg-[#006b5a] px-5 py-3 text-[14px] font-bold text-white no-underline hover:bg-[#005245]"
+            >
+              Se connecter
+            </a>
+            <button
+              type="button"
+              onClick={() => setActiveSpace('public')}
+              className="inline-flex w-full cursor-pointer items-center justify-center rounded-[8px] border border-[#c8d1d6] bg-white px-5 py-2.5 text-[13.5px] font-semibold text-[#1a1a1a] hover:bg-[#f4f7f7]"
+            >
+              Retour à l’accueil
+            </button>
+          </div>
+        </div>
+      </div>
     )
   }
 
@@ -1574,53 +1769,68 @@ export default function Page() {
       : []),
   ]
 
+  const occupiedStudiosCount = filteredStudios.filter((s) => s.status === 'occupied').length
+
   return (
-    <>
-      <SpaceSwitcherBar
-        activeSpace={activeSpace}
-        onSelectSpace={setActiveSpace}
-        pendingWebCount={pendingWebCount}
-        pendingOdaceCount={pendingOdaceCount}
-      />
-
-      <div className="app-shell">
-        <Sidebar
-          view={view}
-          setView={(v) => handleNavigate(v)}
-          open={menuOpen}
-          onClose={() => setMenuOpen(false)}
-          residences={orgResidences}
-          selectedResidenceId={effectiveResidenceId}
-          onSelectResidence={setSelectedResidenceId}
-          studiosCount={filteredStudios.length}
-          pendingCount={pendingCount}
-          currentUser={currentUser}
-          onLogout={() => setIsLoggedIn(false)}
-        />
-
-        <main className="main-content">
-          <TopBar
-            onMenu={() => setMenuOpen(true)}
+    <MotionConfig reducedMotion="user">
+      <div
+        className={`fy-shell ${fyTheme === 'dark' ? 'fy-dark' : ''} w-full`}
+        style={{ '--fy-a': fyAccent } as CSSProperties}
+      >
+        <div className="flex min-h-dvh w-full gap-3 p-3 sm:gap-[14px] sm:p-4 lg:h-dvh lg:min-h-0 lg:overflow-hidden lg:p-4">
+          <Sidebar
+            view={view}
+            setView={(v) => handleNavigate(v)}
+            open={menuOpen}
+            onClose={() => setMenuOpen(false)}
+            residences={orgResidences}
+            selectedResidenceId={effectiveResidenceId}
+            onSelectResidence={setSelectedResidenceId}
+            studiosCount={filteredStudios.length}
+            occupiedCount={occupiedStudiosCount}
+            pendingCount={pendingCount}
             currentUser={currentUser}
-            onSwitchUser={handleSwitchUser}
+            onOpenPublicCatalog={() => setActiveSpace('public')}
             onLogout={() => setIsLoggedIn(false)}
-            residenceName={currentResidenceTitle}
-            globalSearch={globalSearch}
-            onGlobalSearchChange={setGlobalSearch}
-            onGlobalSearchSubmit={handleGlobalSearchSubmit}
-            onNewReservation={() => {
-              setOpenNewReservationToken((n) => n + 1)
-              setView('reservations')
-            }}
-            notifications={notifications}
           />
 
-          <div className="page-container">
-            <PageHeader
-              view={view}
+          <div className="flex min-w-0 flex-1 flex-col gap-2.5 sm:gap-[14px] lg:min-h-0">
+            <TopBar
+              onMenu={() => setMenuOpen(true)}
               currentUser={currentUser}
+              onSwitchUser={handleSwitchUser}
+              onLogout={() => setIsLoggedIn(false)}
               residenceName={currentResidenceTitle}
+              globalSearch={globalSearch}
+              onGlobalSearchChange={setGlobalSearch}
+              onGlobalSearchSubmit={handleGlobalSearchSubmit}
+              onNewReservation={() => {
+                setOpenNewReservationToken((n) => n + 1)
+                setView('reservations')
+              }}
+              notifications={notifications}
+              theme={fyTheme}
+              onToggleTheme={() => setFyTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+              accent={fyAccent}
+              onSelectAccent={setFyAccent}
             />
+
+            <main className="fy-scroll min-w-0 flex-1 rounded-[22px] bg-[var(--fy-muted)] px-3 pb-10 pt-5 sm:rounded-[26px] sm:px-6 sm:pt-6 lg:min-h-0 lg:overflow-y-auto">
+              <PageHeader
+                view={view}
+                currentUser={currentUser}
+                residenceName={currentResidenceTitle}
+                onNewReservation={() => {
+                  setOpenNewReservationToken((n) => n + 1)
+                  setView('reservations')
+                }}
+                onQuickCheckin={() => {
+                  setActiveReservationForCheckin(null)
+                  setActiveClientForCheckin(null)
+                  setPreselectedStudioId(null)
+                  setView('checkin')
+                }}
+              />
 
             {view === 'dashboard' && (
               <DashboardView
@@ -1828,35 +2038,36 @@ export default function Page() {
                 onUpdateStudioPrice={handleUpdateStudioPrice}
               />
             )}
+            </main>
           </div>
+        </div>
 
-          {activeReceipt && (
-            <ReceiptModal
-              payment={activeReceipt}
-              residence={receiptResidence}
-              stayDetails={
-                receiptStay
-                  ? {
-                      duration: `${receiptStay.duration_value} ${receiptStay.duration_type === 'days' ? 'nuit(s)' : receiptStay.duration_type}`,
-                      total_amount: receiptStay.total_amount,
-                      balance_due: receiptStay.balance_due,
-                    }
-                  : undefined
-              }
-              onClose={() => setActiveReceipt(null)}
-            />
-          )}
+        {activeReceipt && (
+          <ReceiptModal
+            payment={activeReceipt}
+            residence={receiptResidence}
+            stayDetails={
+              receiptStay
+                ? {
+                    duration: `${receiptStay.duration_value} ${receiptStay.duration_type === 'days' ? 'nuit(s)' : receiptStay.duration_type}`,
+                    total_amount: receiptStay.total_amount,
+                    balance_due: receiptStay.balance_due,
+                  }
+                : undefined
+            }
+            onClose={() => setActiveReceipt(null)}
+          />
+        )}
 
-          {checkoutData && (
-            <CheckoutModal
-              studio={checkoutData.studio}
-              stay={checkoutData.stay}
-              onClose={() => setCheckoutData(null)}
-              onComplete={handleCompleteCheckout}
-            />
-          )}
-        </main>
+        {checkoutData && (
+          <CheckoutModal
+            studio={checkoutData.studio}
+            stay={checkoutData.stay}
+            onClose={() => setCheckoutData(null)}
+            onComplete={handleCompleteCheckout}
+          />
+        )}
       </div>
-    </>
+    </MotionConfig>
   )
 }

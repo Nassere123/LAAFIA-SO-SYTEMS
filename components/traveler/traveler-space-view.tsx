@@ -41,9 +41,8 @@ export function TravelerSpaceView({
       <header className="public-header">
         <div className="public-header-inner">
           <div className="brand-lockup">
-            <img src="/logo.png" alt="Laafia So" className="sidebar-main-logo" />
             <div className="brand-text">
-              <strong>Laafia So — Espace Voyageur</strong>
+              <strong>YaPlace — Espace Voyageur</strong>
               <span>Compte personnel : {traveler.name}</span>
             </div>
           </div>
@@ -61,7 +60,7 @@ export function TravelerSpaceView({
             <h1>Mes réservations ({myReservations.length})</h1>
             <p className="subtitle">
               Retrouvez toutes vos demandes et séjours dans les différents établissements
-              partenaires Laafia So.
+              partenaires YaPlace.
             </p>
           </div>
         </div>

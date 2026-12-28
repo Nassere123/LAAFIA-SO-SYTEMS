@@ -20,7 +20,7 @@ import {
 export const initialOrganizations: Organization[] = [
   {
     id: 'org-01',
-    name: 'Groupe Laafia So',
+    name: 'Groupe YaPlace',
     slug: 'groupe-laafia-so',
     owner_name: 'M. Adama Koné',
     status: 'active',
@@ -41,7 +41,7 @@ export const initialResidences: Residence[] = [
   {
     id: 'res-01',
     organization_id: 'org-01',
-    name: 'Résidence Cocody — Laafia So',
+    name: 'Résidence Cocody — YaPlace',
     code: 'COC',
     establishment_type: 'Résidence meublée',
     city: 'Abidjan',
@@ -144,12 +144,12 @@ export const demoUsers: UserProfile[] = [
     phone: '07 07 47 60 32',
     role: 'admin',
     roleLabel: 'Propriétaire / Admin Org',
-    roleBadge: 'Groupe Laafia So',
+    roleBadge: 'Groupe YaPlace',
     avatarInitials: 'YN',
     organization_id: 'org-01',
-    organization_name: 'Groupe Laafia So',
+    organization_name: 'Groupe YaPlace',
     residence_id: 'all',
-    residence_name: 'Sites Groupe Laafia So',
+    residence_name: 'Sites Groupe YaPlace',
     can_write_operations: true,
     can_manage_pricing: true,
     description:
@@ -166,9 +166,9 @@ export const demoUsers: UserProfile[] = [
     roleBadge: 'Consultation seule',
     avatarInitials: 'AK',
     organization_id: 'org-01',
-    organization_name: 'Groupe Laafia So',
+    organization_name: 'Groupe YaPlace',
     residence_id: 'all',
-    residence_name: 'Sites Groupe Laafia So',
+    residence_name: 'Sites Groupe YaPlace',
     can_write_operations: false,
     can_manage_pricing: false,
     description:
@@ -185,9 +185,9 @@ export const demoUsers: UserProfile[] = [
     roleBadge: 'Site Cocody',
     avatarInitials: 'MA',
     organization_id: 'org-01',
-    organization_name: 'Groupe Laafia So',
+    organization_name: 'Groupe YaPlace',
     residence_id: 'res-01',
-    residence_name: 'Résidence Cocody — Laafia So',
+    residence_name: 'Résidence Cocody — YaPlace',
     can_write_operations: true,
     can_manage_pricing: false,
     description:
@@ -204,9 +204,9 @@ export const demoUsers: UserProfile[] = [
     roleBadge: 'Ménage Cocody',
     avatarInitials: 'AW',
     organization_id: 'org-01',
-    organization_name: 'Groupe Laafia So',
+    organization_name: 'Groupe YaPlace',
     residence_id: 'res-01',
-    residence_name: 'Résidence Cocody — Laafia So',
+    residence_name: 'Résidence Cocody — YaPlace',
     can_write_operations: false,
     can_manage_pricing: false,
     description:
@@ -233,22 +233,22 @@ export const demoUsers: UserProfile[] = [
   },
   {
     id: 'user-odace-admin',
-    username: 'odace.plateforme',
-    name: 'Admin ODACE',
-    email: 'moderation@odace.ci',
+    username: 'admin.yaplace',
+    name: 'Admin YaPlace',
+    email: 'moderation@yaplace.ci',
     phone: '01 00 00 00 00',
     role: 'platform_admin',
-    roleLabel: 'Administrateur ODACE',
+    roleLabel: 'Administrateur YaPlace',
     roleBadge: 'Plateforme Centrale',
-    avatarInitials: 'OD',
+    avatarInitials: 'YP',
     organization_id: 'platform',
-    organization_name: 'Plateforme Laafia So (ODACE)',
+    organization_name: 'Plateforme YaPlace',
     residence_id: 'all',
     residence_name: 'Modération Globale',
     can_write_operations: true,
     can_manage_pricing: false,
     description:
-      'Supervision plateforme ODACE : validation des établissements, refus motivés, suspension d’annonces et journal de modération.',
+      'Supervision plateforme YaPlace : validation des établissements, refus motivés, suspension d’annonces et journal de modération.',
   },
 ]
 
@@ -317,8 +317,8 @@ export const initialStudios: Studio[] = [
     beds_summary: '1 lit double',
     amenities: ['Wifi Fibre', 'Climatisation', 'Kitchenette', 'TV'],
     is_published: true,
-    photo_url: '/images/room-standard.jpg',
-    gallery: ['/images/room-standard.jpg', '/images/suite-bathroom.jpg', '/images/res-cocody.jpg'],
+    photo_url: '/images/chambre-emeraude.jpg',
+    gallery: ['/images/chambre-emeraude.jpg', '/images/suite-bathroom.jpg', '/images/res-cocody.jpg'],
     rating: 4.7,
     reviews_count: 21,
     guest: 'Aïcha Kouamé',
@@ -369,8 +369,8 @@ export const initialStudios: Studio[] = [
     beds_summary: '1 lit double',
     amenities: ['Wifi Fibre', 'Climatisation', 'Kitchenette'],
     is_published: true,
-    photo_url: '/images/room-standard.jpg',
-    gallery: ['/images/room-standard.jpg', '/images/suite-bathroom.jpg', '/images/res-cocody.jpg'],
+    photo_url: '/images/chambre-petrole.jpg',
+    gallery: ['/images/chambre-petrole.jpg', '/images/suite-bathroom.jpg', '/images/res-cocody.jpg'],
     rating: 4.6,
     reviews_count: 15,
   },
@@ -461,8 +461,8 @@ export const initialStudios: Studio[] = [
     beds_summary: '1 lit King + canapé-lit',
     amenities: ['Wifi Fibre', 'Climatisation', 'Kitchenette', 'Smart TV'],
     is_published: true,
-    photo_url: '/images/room-deluxe.jpg',
-    gallery: ['/images/room-deluxe.jpg', '/images/suite-bathroom.jpg', '/images/hero-abidjan.jpg'],
+    photo_url: '/images/suite-boisee.jpg',
+    gallery: ['/images/suite-boisee.jpg', '/images/suite-bathroom.jpg', '/images/hero-abidjan.jpg'],
     rating: 4.8,
     reviews_count: 26,
     guest: 'Fatou Diarra',
@@ -513,8 +513,8 @@ export const initialStudios: Studio[] = [
     beds_summary: '1 lit double',
     amenities: ['Wifi Fibre', 'Climatisation'],
     is_published: true,
-    photo_url: '/images/room-standard.jpg',
-    gallery: ['/images/room-standard.jpg', '/images/res-marcory.jpg', '/images/suite-bathroom.jpg'],
+    photo_url: '/images/marcory-canopee.jpg',
+    gallery: ['/images/marcory-canopee.jpg', '/images/res-marcory.jpg', '/images/suite-bathroom.jpg'],
     rating: 4.6,
     reviews_count: 12,
     guest: 'Serge Kra',
@@ -571,7 +571,7 @@ export const initialStudios: Studio[] = [
     reviews_count: 9,
   },
 
-  // --- Organisation 1 : Site Assinie (res-03 — en attente validation ODACE) ---
+  // --- Organisation 1 : Site Assinie (res-03 — en attente validation YaPlace) ---
   {
     id: 's-201',
     organization_id: 'org-01',
@@ -607,7 +607,7 @@ export const initialStudios: Studio[] = [
     type: 'Suite Executive',
     status: 'available',
     tone: 'available',
-    note: 'En attente validation ODACE pour mise en ligne',
+    note: 'En attente de validation pour mise en ligne',
     price: '75 000 FCFA',
     price_hour: 10000,
     price_day: 75000,
@@ -1200,7 +1200,7 @@ export const initialVisitors: Visitor[] = [
 ]
 
 // =============================================================
-// 10. JOURNAUX D'AUDIT & MODÉRATION ODACE
+// 10. JOURNAUX D'AUDIT & MODÉRATION YAPLACE
 // =============================================================
 export const initialAuditLogs: AuditLog[] = [
   {
@@ -1253,10 +1253,10 @@ export const initialModerationEvents: ModerationEvent[] = [
   {
     id: 'mod-01',
     residence_id: 'res-01',
-    residence_name: 'Résidence Cocody — Laafia So',
+    residence_name: 'Résidence Cocody — YaPlace',
     decision: 'approved',
     reason: 'Dossier complet, photos vérifiées, grille tarifaire conforme.',
-    performed_by: 'Admin ODACE',
+    performed_by: 'Admin YaPlace',
     timestamp: '2026-09-01T09:00:00Z',
   },
   {
@@ -1265,7 +1265,7 @@ export const initialModerationEvents: ModerationEvent[] = [
     residence_name: 'Résidence Marcory — Les Palmiers',
     decision: 'approved',
     reason: 'Établissement validé pour la publication en ligne.',
-    performed_by: 'Admin ODACE',
+    performed_by: 'Admin YaPlace',
     timestamp: '2026-09-05T11:30:00Z',
   },
   {
@@ -1274,7 +1274,7 @@ export const initialModerationEvents: ModerationEvent[] = [
     residence_name: 'Hôtel Océan — Grand-Bassam',
     decision: 'approved',
     reason: 'Hôtel partenaire vérifié et autorisé sur le catalogue public.',
-    performed_by: 'Admin ODACE',
+    performed_by: 'Admin YaPlace',
     timestamp: '2026-09-12T15:10:00Z',
   },
 ]
@@ -1283,7 +1283,10 @@ export const initialModerationEvents: ModerationEvent[] = [
 // 11. UTILITAIRES & MATRICE DE PERMISSIONS UNIFIÉE
 // =============================================================
 export function formatFCFA(amount: number): string {
-  return new Intl.NumberFormat('fr-FR').format(amount) + ' FCFA'
+  const formatted = Math.round(amount)
+    .toString()
+    .replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0')
+  return `${formatted} FCFA`
 }
 
 export function generateReceiptNumber(): string {
@@ -1295,7 +1298,7 @@ export function generateReceiptNumber(): string {
 export function generateReservationRef(): string {
   const year = new Date().getFullYear()
   const randomNum = Math.floor(1000 + Math.random() * 9000)
-  return `LFS-${year}-${randomNum}`
+  return `YP-${year}-${randomNum}`
 }
 
 /**

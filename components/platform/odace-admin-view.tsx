@@ -1,17 +1,27 @@
 'use client'
 
 import { useState } from 'react'
+import { motion } from 'motion/react'
 import {
   Building2,
   CheckCircle2,
   Clock,
+  Globe,
   MapPin,
-  ShieldAlert,
   ShieldCheck,
-  X,
   XCircle,
 } from 'lucide-react'
 import { ModerationEvent, Organization, Residence, Studio } from '@/lib/types'
+import {
+  FernlyAvatar,
+  FernlyCard,
+  FernlyMagneticButton,
+  FernlyModal,
+  FernlyRiseTitle,
+  FernlySegTabs,
+  FernlyStatCard,
+  fyViewVariants,
+} from '@/components/ui/fernly-primitives'
 
 interface OdaceAdminViewProps {
   organizations: Organization[]
@@ -47,6 +57,8 @@ export function OdaceAdminView({
     const res = residences.find((r) => r.id === s.residence_id)
     return s.is_published && res?.validation_status === 'approved'
   }).length
+  const approvalPct =
+    residences.length > 0 ? Math.round((approvedCount / residences.length) * 100) : 0
 
   const handleSubmitMotivatedDecision = (e: React.FormEvent) => {
     e.preventDefault()
@@ -57,74 +69,89 @@ export function OdaceAdminView({
   }
 
   return (
-    <div className="admin-container">
-      <div className="metrics-3">
-        <div className="metric accent">
-          <div className="metric-top">
-            <span>Établissements à valider</span>
-            <span className="metric-icon-badge">
-              <ShieldAlert />
-            </span>
-          </div>
-          <strong>{pendingCount}</strong>
-          <small>En attente de validation avant publication</small>
+    <motion.div
+      variants={fyViewVariants}
+      initial="hidden"
+      animate="show"
+      className="space-y-5"
+    >
+      {/* En-tête Fernly */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <FernlyRiseTitle text="Gouvernance YaPlace" id="fy-h-odace" />
+          <p className="mt-1.5 text-[14.5px] text-[var(--fy-muted-fg)]">
+            Supervision des établissements partenaires, modération et journal d&apos;audit central.
+          </p>
         </div>
-
-        <div className="metric">
-          <div className="metric-top">
-            <span>Établissements validés</span>
-            <span className="metric-icon-badge">
-              <Building2 />
-            </span>
-          </div>
-          <strong>
-            {approvedCount} / {residences.length}
-          </strong>
-          <small>{organizations.length} organisations indépendantes</small>
-        </div>
-
-        <div className="metric">
-          <div className="metric-top">
-            <span>Annonces visibles au catalogue</span>
-            <span className="metric-icon-badge">
-              <ShieldCheck />
-            </span>
-          </div>
-          <strong>{publishedStudiosCount}</strong>
-          <small>
-            <button type="button" className="text-button" onClick={onOpenPublicCatalog}>
-              Vérifier le catalogue public
-            </button>
-          </small>
-        </div>
+        <FernlyMagneticButton variant="primary" onClick={onOpenPublicCatalog}>
+          <Globe className="h-[18px] w-[18px]" />
+          Vérifier le catalogue public
+        </FernlyMagneticButton>
       </div>
 
-      <div className="admin-tabs">
-        <button
-          type="button"
-          className={`admin-tab-btn ${activeTab === 'establishments' ? 'active' : ''}`}
-          onClick={() => setActiveTab('establishments')}
-        >
-          <Building2 />
-          <span>Validation & Modération ({residences.length})</span>
-        </button>
-        <button
-          type="button"
-          className={`admin-tab-btn ${activeTab === 'journal' ? 'active' : ''}`}
-          onClick={() => setActiveTab('journal')}
-        >
-          <ShieldCheck />
-          <span>Journal de modération ODACE ({moderationEvents.length})</span>
-        </button>
+      {/* 3 Cartes KPI Fernly */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+        <FernlyStatCard
+          hero
+          title="Établissements à valider"
+          value={pendingCount}
+          note="En attente avant publication publique"
+          onOpen={() => setActiveTab('establishments')}
+          actionLabel="Voir les établissements à valider"
+        />
+
+        <FernlyStatCard
+          title="Établissements validés"
+          value={approvedCount}
+          valueSuffix={` / ${residences.length}`}
+          badge={`${approvalPct}%`}
+          note={`${organizations.length} organisations indépendantes`}
+          onOpen={() => setActiveTab('establishments')}
+          actionLabel="Voir les établissements validés"
+        />
+
+        <FernlyStatCard
+          title="Annonces au catalogue"
+          value={publishedStudiosCount}
+          note="Visibles en réservation directe"
+          onOpen={onOpenPublicCatalog}
+          actionLabel="Ouvrir le catalogue public"
+        />
+      </div>
+
+      {/* Onglets segmentés Fernly */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <FernlySegTabs<'establishments' | 'journal'>
+          id="fy-odace-tabs"
+          label="Sections administration YaPlace"
+          value={activeTab}
+          onChange={setActiveTab}
+          options={[
+            {
+              id: 'establishments',
+              label: 'Validation & Modération',
+              count: residences.length,
+              icon: Building2,
+            },
+            {
+              id: 'journal',
+              label: 'Journal de modération',
+              count: moderationEvents.length,
+              icon: ShieldCheck,
+            },
+          ]}
+        />
       </div>
 
       {activeTab === 'establishments' && (
-        <section className="section-block">
-          <div className="section-header">
-            <div>
-              <p className="eyebrow">Administration centrale ODACE (périmètre distinct de /pro)</p>
-              <h2>Supervision des établissements partenaires</h2>
-            </div>
+        <FernlyCard label="Supervision des établissements partenaires">
+          <div className="mb-4">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--fy-text)]">
+              Administration centrale YaPlace
+            </p>
+            <h2 className="mt-0.5 text-[18px] font-semibold tracking-[-0.02em]">
+              Supervision des établissements partenaires
+            </h2>
           </div>
 
           <div className="table-responsive">
@@ -135,7 +162,7 @@ export function OdaceAdminView({
                   <th>Organisation</th>
                   <th>Localisation</th>
                   <th>Logements / Publiés</th>
-                  <th>Statut ODACE</th>
+                  <th>Statut YaPlace</th>
                   <th style={{ textAlign: 'right' }}>Décision</th>
                 </tr>
               </thead>
@@ -149,20 +176,21 @@ export function OdaceAdminView({
                   return (
                     <tr key={res.id}>
                       <td>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                          <div className="row-thumb" style={{ width: 64, height: 46 }}>
+                        <div className="flex items-center gap-3">
+                          <div className="h-[46px] w-[64px] flex-none overflow-hidden rounded-[10px] border border-[var(--fy-border)]">
                             <img
                               src={res.cover_image || '/images/res-cocody.jpg'}
                               alt={res.name}
+                              className="h-full w-full object-cover"
                             />
                           </div>
                           <div>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                            <div className="flex items-center gap-1.5">
                               <span className="site-pill">{res.code}</span>
                               <strong>{res.name}</strong>
                             </div>
-                            <div style={{ fontSize: 11.5, color: 'var(--muted)', marginTop: 2 }}>
-                              {res.establishment_type || 'Résidence'} • Mode :{' '}
+                            <div className="mt-0.5 text-[11.5px] text-[var(--fy-muted-fg)]">
+                              {res.establishment_type || 'Résidence'} · Mode :{' '}
                               {res.booking_mode === 'instant_confirm'
                                 ? 'Instantané'
                                 : 'Validation réception'}
@@ -172,11 +200,13 @@ export function OdaceAdminView({
                       </td>
                       <td>{org?.name || res.organization_id}</td>
                       <td>
-                        <MapPin size={12} style={{ display: 'inline', marginRight: 4 }} />
-                        {res.neighborhood}, {res.city}
+                        <span className="inline-flex items-center gap-1">
+                          <MapPin size={13} className="text-[var(--fy-text)]" />
+                          {res.neighborhood}, {res.city}
+                        </span>
                       </td>
                       <td>
-                        <strong>{resStudios.length}</strong> total • <strong>{pubCount}</strong>{' '}
+                        <strong>{resStudios.length}</strong> total · <strong>{pubCount}</strong>{' '}
                         publié(s)
                       </td>
                       <td>
@@ -198,7 +228,7 @@ export function OdaceAdminView({
                             : 'Suspendu'}
                         </span>
                         {res.moderation_reason && (
-                          <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 3 }}>
+                          <div className="mt-1 text-[11px] text-[var(--fy-muted-fg)]">
                             Motif : {res.moderation_reason}
                           </div>
                         )}
@@ -213,7 +243,7 @@ export function OdaceAdminView({
                                 onModerateResidence(
                                   res.id,
                                   status === 'suspended' ? 'reactivated' : 'approved',
-                                  'Établissement conforme aux critères qualité Laafia So.'
+                                  'Établissement conforme aux critères qualité YaPlace.'
                                 )
                               }
                             >
@@ -253,98 +283,97 @@ export function OdaceAdminView({
               </tbody>
             </table>
           </div>
-        </section>
+        </FernlyCard>
       )}
 
       {activeTab === 'journal' && (
-        <section className="section-block">
-          <div className="section-header">
-            <div>
-              <p className="eyebrow">Traçabilité réglementaire</p>
-              <h2>Journal de modération ODACE</h2>
-            </div>
+        <FernlyCard label="Journal de modération YaPlace">
+          <div className="mb-4">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--fy-text)]">
+              Traçabilité réglementaire
+            </p>
+            <h2 className="mt-0.5 text-[18px] font-semibold tracking-[-0.02em]">
+              Journal de modération YaPlace
+            </h2>
           </div>
 
-          <div className="audit-timeline">
+          <div className="grid gap-3">
             {moderationEvents.map((ev) => (
-              <div key={ev.id} className="audit-row">
-                <div className="audit-icon-mark">
-                  <ShieldCheck />
-                </div>
-                <div className="audit-content">
-                  <div className="audit-top">
-                    <span className="audit-action-badge">{ev.decision.toUpperCase()}</span>
-                    <strong>{ev.residence_name}</strong>
-                    <span className="audit-time">
-                      <Clock />
+              <div
+                key={ev.id}
+                className="flex items-start gap-3.5 rounded-[16px] border border-[var(--fy-border)] bg-[var(--fy-muted)]/70 p-4"
+              >
+                <FernlyAvatar name={ev.performed_by} size={38} />
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-full bg-[var(--fy-soft)] px-2.5 py-0.5 text-[11px] font-bold uppercase text-[var(--fy-text)]">
+                      {ev.decision}
+                    </span>
+                    <strong className="text-[14px] text-[var(--fy-fg)]">
+                      {ev.residence_name}
+                    </strong>
+                    <span className="ml-auto inline-flex items-center gap-1 text-[11.5px] text-[var(--fy-muted-fg)]">
+                      <Clock className="h-3.5 w-3.5" />
                       {new Date(ev.timestamp).toLocaleString('fr-FR', {
                         timeZone: 'Africa/Abidjan',
                       })}
                     </span>
                   </div>
-                  <p className="audit-details">Motif : {ev.reason}</p>
-                  <small className="audit-author">
-                    Décision prise par : <strong>{ev.performed_by}</strong>
-                  </small>
+                  <p className="mt-1.5 text-[13px] text-[var(--fy-fg)]">Motif : {ev.reason}</p>
+                  <p className="mt-1 text-[11.5px] text-[var(--fy-muted-fg)]">
+                    Décision prise par :{' '}
+                    <strong className="text-[var(--fy-fg)]">{ev.performed_by}</strong>
+                  </p>
                 </div>
               </div>
             ))}
           </div>
-        </section>
+        </FernlyCard>
       )}
 
-      {modalTarget && (
-        <div className="modal-backdrop" onClick={() => setModalTarget(null)}>
-          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <div>
-                <p className="eyebrow">Décision motivée ODACE</p>
-                <h3>
-                  {modalTarget.decision === 'rejected' ? 'Refuser' : 'Suspendre'} —{' '}
-                  {modalTarget.residence.name}
-                </h3>
-              </div>
-              <button
-                type="button"
-                className="modal-close"
-                onClick={() => setModalTarget(null)}
-                aria-label="Fermer"
-              >
-                <X size={16} />
-              </button>
-            </div>
-            <form onSubmit={handleSubmitMotivatedDecision}>
-              <div className="modal-body">
-                <label>
-                  Motif obligatoire (journalisé dans l’audit ODACE) *
-                  <textarea
-                    value={reason}
-                    onChange={(e) => setReason(e.target.value)}
-                    placeholder="Ex. Photos manquantes, coordonnées incomplètes ou incident signalé..."
-                    required
-                  />
-                </label>
-                <small style={{ color: 'var(--muted)' }}>
-                  L’établissement sera immédiatement retiré du catalogue public ; ses séjours en
-                  cours resteront gérables par son équipe.
-                </small>
-              </div>
-              <div className="modal-footer">
-                <button
-                  type="button"
-                  className="btn-secondary"
-                  onClick={() => setModalTarget(null)}
-                >
-                  Annuler
-                </button>
-                <button type="submit" className="primary-button">
-                  Confirmer la décision
-                </button>
-              </div>
-            </form>
+      <FernlyModal
+        open={Boolean(modalTarget)}
+        onClose={() => setModalTarget(null)}
+        eyebrow="Décision motivée YaPlace"
+        title={
+          modalTarget
+            ? `${modalTarget.decision === 'rejected' ? 'Refuser' : 'Suspendre'} — ${modalTarget.residence.name}`
+            : ''
+        }
+      >
+        <form onSubmit={handleSubmitMotivatedDecision} className="grid gap-4">
+          <label className="grid gap-1.5 text-[13px] font-medium text-[var(--fy-muted-fg)]">
+            Motif obligatoire (journalisé dans l’audit YaPlace) *
+            <textarea
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              rows={4}
+              placeholder="Ex. Photos manquantes, coordonnées incomplètes ou incident signalé…"
+              required
+              className="w-full rounded-[14px] border border-[var(--fy-border)] bg-[var(--fy-muted)] p-3 text-[14px] text-[var(--fy-fg)] outline-none focus:border-[var(--fy-600)]"
+            />
+          </label>
+          <p className="text-[12px] text-[var(--fy-muted-fg)]">
+            L’établissement sera immédiatement retiré du catalogue public ; ses séjours en cours
+            resteront gérables par son équipe.
+          </p>
+          <div className="flex justify-end gap-2.5 pt-2">
+            <button
+              type="button"
+              className="fy-ghost h-10 rounded-full px-5 text-[13.5px] font-medium"
+              onClick={() => setModalTarget(null)}
+            >
+              Annuler
+            </button>
+            <button
+              type="submit"
+              className="fy-primary h-10 rounded-full px-5 text-[13.5px] font-medium"
+            >
+              Confirmer la décision
+            </button>
           </div>
-        </div>
-      )}
-    </div>
+        </form>
+      </FernlyModal>
+    </motion.div>
   )
 }

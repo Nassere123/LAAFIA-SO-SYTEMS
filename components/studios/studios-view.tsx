@@ -252,7 +252,7 @@ export function StudiosView({
                         {studio.is_published
                           ? studioRes?.validation_status === 'approved'
                             ? 'Publié en ligne'
-                            : 'En attente ODACE'
+                            : 'En attente de validation'
                           : 'Comptoir seul'}
                       </span>
                     )}
@@ -307,7 +307,7 @@ export function StudiosView({
                       className="secondary-btn btn-sm"
                       title={
                         studioRes?.validation_status !== 'approved'
-                          ? 'L’établissement doit d’abord être validé par ODACE pour apparaître en ligne'
+                          ? 'L’établissement doit d’abord être validé par YaPlace pour apparaître en ligne'
                           : studio.is_published
                           ? 'Retirer du catalogue public'
                           : 'Publier sur le catalogue public'
